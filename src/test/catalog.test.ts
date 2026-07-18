@@ -500,31 +500,43 @@ describe('routes', () => {
     expect(gamePath('actor-movies', false, 'will-ferrell')).toBe('/games/actor-movies/will-ferrell');
     expect(gamePath('actor-movies', true, 'will-ferrell')).toBe('/games/actor-movies/will-ferrell/reverse');
     expect(gamePath('bones-pinpoint', true)).toBe('/games/bones-pinpoint/reverse');
+    expect(gamePath('countries-world-atlas', false, undefined, '/TriviaGym/')).toBe('/TriviaGym/games/countries-world-atlas');
+    expect(gamePath('actor-movies', true, 'will-ferrell', '/TriviaGym/')).toBe('/TriviaGym/games/actor-movies/will-ferrell/reverse');
     expect(gameIdFromPath('/games/countries-world-atlas')).toBe('countries-world-atlas');
     expect(gameIdFromPath('/games/countries-world-atlas/reverse')).toBe('countries-world-atlas');
     expect(gameIdFromPath('/games/actor-movies/will-ferrell')).toBe('actor-movies');
+    expect(gameIdFromPath('/TriviaGym/games/countries-world-atlas', '/TriviaGym/')).toBe('countries-world-atlas');
     expect(gameVariantIdFromPath('/games/actor-movies', games)).toBeUndefined();
     expect(gameVariantIdFromPath('/games/actor-movies/will-ferrell', games)).toBe('will-ferrell');
     expect(gameVariantIdFromPath('/games/actor-movies/will-ferrell/reverse', games)).toBe('will-ferrell');
+    expect(gameVariantIdFromPath('/TriviaGym/games/actor-movies/will-ferrell/reverse', games, '/TriviaGym/')).toBe('will-ferrell');
     expect(gameVariantIdFromPath('/games/actor-movies/not-real', games)).toBeUndefined();
     expect(gameVariantIdFromPath('/games/country-leaders/united-states-heads-of-government', games)).toBe('united-states-presidents');
     expect(gameVariantIdFromPath('/games/country-leaders/united-kingdom-heads-of-state', games)).toBe('united-kingdom-monarchs');
     expect(isReverseGamePath('/games/countries-world-atlas/reverse')).toBe(true);
     expect(isReverseGamePath('/games/countries-world-atlas')).toBe(false);
     expect(isReverseGamePath('/games/actor-movies/will-ferrell/reverse')).toBe(true);
+    expect(isReverseGamePath('/TriviaGym/games/actor-movies/will-ferrell/reverse', '/TriviaGym/')).toBe(true);
     expect(gameFromPath('/games/countries-world-atlas', games)?.title).toBe('World Country Map');
     expect(gameFromPath('/games/countries-world-atlas/reverse', games)?.title).toBe('World Country Map');
     expect(gameFromPath('/games/actor-movies/will-ferrell', games)?.id).toBe('actor-movies');
+    expect(gameFromPath('/TriviaGym/games/countries-world-atlas', games, '/TriviaGym/')?.title).toBe('World Country Map');
   });
 
   it('creates and parses category collection paths', () => {
     expect(catalogPath('geography', 'Capital Cities', 'World')).toBe('/categories/geography/world/capital-cities');
     expect(catalogPath('science', 'Scientists and Inventions', 'People')).toBe('/categories/science/people/scientists-and-inventions');
     expect(catalogPath('geography', 'US States', 'North America')).toBe('/categories/geography/north-america/us-states');
+    expect(catalogPath('geography', 'Countries', 'Europe', '/TriviaGym/')).toBe('/TriviaGym/categories/geography/europe/countries');
     expect(catalogRouteFromPath('/categories/geography/world/countries', games)).toEqual({
       category: 'geography',
       collection: 'Countries',
       subcategory: 'World',
+    });
+    expect(catalogRouteFromPath('/TriviaGym/categories/geography/europe/countries', games, '/TriviaGym/')).toEqual({
+      category: 'geography',
+      collection: 'Countries',
+      subcategory: 'Europe',
     });
     expect(catalogRouteFromPath('/categories/geography/north-america/us-states', games)).toEqual({
       category: 'geography',

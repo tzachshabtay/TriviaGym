@@ -24,6 +24,10 @@ const periodicLegend = [
   ['actinide', 'Actinides'],
 ] as const;
 
+function publicAssetPath(path: string) {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+}
+
 export function SciencePanel({ visual, items, solvedIds, activeId, reveal = false, showReferenceLabels = false, onSelectItem }: SciencePanelProps) {
   if (visual === 'solar') {
     return <SolarSystemPanel items={items} solvedIds={solvedIds} activeId={activeId} reveal={reveal} onSelectItem={onSelectItem} />;
@@ -350,7 +354,7 @@ function AnatomyPanel({ items, solvedIds, activeId, reveal, onSelectItem }: Omit
         <rect width="900" height="780" rx="22" className="anatomy-bg" />
         <image
           className="anatomy-background-image"
-          href={diagram === 'skeleton' ? '/anatomy/skeleton-body-map.png' : '/anatomy/muscle-body-map.png'}
+          href={publicAssetPath(diagram === 'skeleton' ? 'anatomy/skeleton-body-map.png' : 'anatomy/muscle-body-map.png')}
           x="0"
           y="0"
           width="900"

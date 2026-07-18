@@ -3,6 +3,7 @@ import type { CategoryId, GameDefinition } from './types';
 const GAME_PREFIX = '/games/';
 const CATEGORY_PREFIX = '/categories/';
 const REVERSE_SUFFIX = '/reverse';
+const APP_BASE_PATH = normalizeBasePath(import.meta.env.BASE_URL);
 
 type GameRoute = {
   gameId: string;
@@ -10,9 +11,9 @@ type GameRoute = {
   reverse: boolean;
 };
 
-export function gamePath(gameId: string, reverse = false, variantId?: string) {
+export function gamePath(gameId: string, reverse = false, variantId?: string, appBasePath = APP_BASE_PATH) {
   const variantPath = variantId ? `/${encodeURIComponent(variantId)}` : '';
-  return `${GAME_PREFIX}${encodeURIComponent(gameId)}${variantPath}${reverse ? REVERSE_SUFFIX : ''}`;
+  return withAppBase(`${GAME_PREFIX}${encodeURIComponent(gameId)}${variantPath}${reverse ? REVERSE_SUFFIX : ''}`, appBasePath);
 }
 
 export function routeSlug(value: string) {
@@ -24,17 +25,36 @@ export function routeSlug(value: string) {
     .replace(/^-+|-+$/g, '');
 }
 
-export function catalogPath(categoryId: CategoryId, collection?: string, subcategory?: string) {
-  const basePath = `${CATEGORY_PREFIX}${encodeURIComponent(categoryId)}`;
+export function catalogPath(categoryId: CategoryId, collection?: string, subcategory?: string, appBasePath = APP_BASE_PATH) {
+  const categoryPath = `${CATEGORY_PREFIX}${encodeURIComponent(categoryId)}`;
   if (subcategory && subcategory !== 'All') {
-    const subcategoryPath = `${basePath}/${encodeURIComponent(routeSlug(subcategory))}`;
-    return collection ? `${subcategoryPath}/${encodeURIComponent(routeSlug(collection))}` : subcategoryPath;
+    const subcategoryPath = `${categoryPath}/${encodeURIComponent(routeSlug(subcategory))}`;
+    return withAppBase(collection ? `${subcategoryPath}/${encodeURIComponent(routeSlug(collection))}` : subcategoryPath, appBasePath);
   }
-  return collection ? `${basePath}/${encodeURIComponent(routeSlug(collection))}` : basePath;
+  return withAppBase(collection ? `${categoryPath}/${encodeURIComponent(routeSlug(collection))}` : categoryPath, appBasePath);
 }
 
-function gameRouteFromPath(pathname: string): GameRoute | null {
-  const normalized = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+function normalizeBasePath(baseUrl: string) {
+  const path = baseUrl.startsWith('http') ? new URL(baseUrl).pathname : baseUrl;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return normalized === '/' ? '' : normalized.replace(/\/$/, '');
+}
+
+function withAppBase(path: string, appBasePath = APP_BASE_PATH) {
+  return `${normalizeBasePath(appBasePath)}${path}`;
+}
+
+function stripAppBase(pathname: string, appBasePath = APP_BASE_PATH) {
+  const normalizedBase = normalizeBasePath(appBasePath);
+  const trimmed = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  if (normalizedBase && (trimmed === normalizedBase || trimmed.startsWith(`${normalizedBase}/`))) {
+    return trimmed.slice(normalizedBase.length) || '/';
+  }
+  return trimmed;
+}
+
+function gameRouteFromPath(pathname: string, appBasePath = APP_BASE_PATH): GameRoute | null {
+  const normalized = stripAppBase(pathname, appBasePath);
   if (!normalized.startsWith(GAME_PREFIX)) {
     return null;
   }
@@ -54,12 +74,12 @@ function gameRouteFromPath(pathname: string): GameRoute | null {
   };
 }
 
-export function gameIdFromPath(pathname: string) {
-  return gameRouteFromPath(pathname)?.gameId ?? null;
+export function gameIdFromPath(pathname: string, appBasePath = APP_BASE_PATH) {
+  return gameRouteFromPath(pathname, appBasePath)?.gameId ?? null;
 }
 
-export function gameVariantIdFromPath(pathname: string, games: GameDefinition[]) {
-  const route = gameRouteFromPath(pathname);
+export function gameVariantIdFromPath(pathname: string, games: GameDefinition[], appBasePath = APP_BASE_PATH) {
+  const route = gameRouteFromPath(pathname, appBasePath);
   if (!route?.variantId) {
     return undefined;
   }
@@ -97,17 +117,17 @@ function legacyLeaderVariantId(variantId: string, game: GameDefinition) {
   return candidates[0]?.id;
 }
 
-export function isReverseGamePath(pathname: string) {
-  return gameRouteFromPath(pathname)?.reverse ?? false;
+export function isReverseGamePath(pathname: string, appBasePath = APP_BASE_PATH) {
+  return gameRouteFromPath(pathname, appBasePath)?.reverse ?? false;
 }
 
-export function gameFromPath(pathname: string, games: GameDefinition[]) {
-  const gameId = gameIdFromPath(pathname);
+export function gameFromPath(pathname: string, games: GameDefinition[], appBasePath = APP_BASE_PATH) {
+  const gameId = gameIdFromPath(pathname, appBasePath);
   return gameId ? games.find((game) => game.id === gameId) ?? null : null;
 }
 
-export function catalogRouteFromPath(pathname: string, games: GameDefinition[]) {
-  const normalized = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+export function catalogRouteFromPath(pathname: string, games: GameDefinition[], appBasePath = APP_BASE_PATH) {
+  const normalized = stripAppBase(pathname, appBasePath);
   if (!normalized.startsWith(CATEGORY_PREFIX)) {
     return null;
   }
