@@ -35,10 +35,7 @@ jobs:
         run: npm test
 
       - name: Build
-        run: npm run build -- --base=/TriviaGym/
-
-      - name: Add SPA fallback
-        run: cp dist/index.html dist/404.html
+        run: npm run build:pages
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
