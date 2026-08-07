@@ -2716,40 +2716,6 @@ function movieDuplicateKey(title: string) {
   return slug(normalizedWords);
 }
 
-function franchiseKey(title: string) {
-  const normalized = movieDuplicateKey(title);
-  const seriesPrefixes = [
-    'mission-impossible',
-    'star-wars',
-    'indiana-jones',
-    'the-matrix',
-    'john-wick',
-    'the-godfather',
-    'the-lord-of-the-rings',
-    'the-hobbit',
-    'the-bourne',
-    'x-men',
-    'the-hunger-games',
-    'men-in-black',
-    'bad-boys',
-    'oceans',
-    'ocean-s',
-    'thor',
-    'avengers',
-    'captain-america',
-    'avatar',
-    'maleficent',
-    'the-equalizer',
-    'toy-story',
-    'the-da-vinci-code',
-    'the-princess-diaries',
-    'the-dark-knight',
-    'batman',
-    'suicide-squad',
-  ];
-  return seriesPrefixes.find((prefix) => normalized === prefix || normalized.startsWith(`${prefix}-`)) ?? normalized;
-}
-
 function numberedTitleAliases(title: string) {
   const pairs = [
     ['One', '1'],
@@ -2780,14 +2746,14 @@ function numberedTitleAliases(title: string) {
   return [...aliases].filter((alias) => movieDuplicateKey(alias) === movieDuplicateKey(title) && alias !== title);
 }
 
-function answerListVariant(prefix: string, name: string, pieces: TimedPiece[], options: { collapseFranchises?: boolean; numberAliases?: boolean } = {}) {
+function answerListVariant(prefix: string, name: string, pieces: TimedPiece[], options: { numberAliases?: boolean } = {}) {
   const uniquePieces = [...pieces]
     .sort(([firstYear, firstTitle], [secondYear, secondTitle]) => firstYear - secondYear || firstTitle.localeCompare(secondTitle))
     .reduce<Array<[number, string, string[]]>>((kept, [year, answer]) => {
-      const duplicateKey = options.collapseFranchises ? franchiseKey(answer) : movieDuplicateKey(answer);
-      const existing = kept.find(([, candidate]) => {
-        const candidateKey = options.collapseFranchises ? franchiseKey(candidate) : movieDuplicateKey(candidate);
-        return candidateKey === duplicateKey;
+      const answerKey = movieDuplicateKey(answer);
+      const existing = kept.find(([candidateYear, candidate]) => {
+        const candidateKey = movieDuplicateKey(candidate);
+        return candidateKey === answerKey;
       });
       if (existing) {
         if (!existing[2].some((alias) => movieDuplicateKey(alias) === movieDuplicateKey(answer))) {
@@ -3302,11 +3268,11 @@ const cultureEntertainmentGames: GameDefinition[] = [
       'none',
       'Slot',
       'Movie',
-      answerListVariant('actor-movies', expandedActorFilmographies[0].actor, expandedActorFilmographies[0].movies, { collapseFranchises: true, numberAliases: true }).items,
+      answerListVariant('actor-movies', expandedActorFilmographies[0].actor, expandedActorFilmographies[0].movies, { numberAliases: true }).items,
     ),
     description: 'Choose an actor, then name as many of their famous movies as you can.',
     variantLabel: 'Actor',
-    variants: expandedActorFilmographies.map(({ actor, movies }) => answerListVariant('actor-movies', actor, movies, { collapseFranchises: true, numberAliases: true })),
+    variants: expandedActorFilmographies.map(({ actor, movies }) => answerListVariant('actor-movies', actor, movies, { numberAliases: true })),
   },
   promptGame(
     'movie-quotes',

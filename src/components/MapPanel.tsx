@@ -206,6 +206,37 @@ type ViewTransform = {
   y: number;
 };
 
+function normalizeLongitudeForRegion(lon: number, region: Region) {
+  return region === 'Oceania' && lon > 0 ? lon - 360 : lon;
+}
+
+function shiftPacificCoordinate(value: unknown): unknown {
+  if (!Array.isArray(value)) {
+    return value;
+  }
+  if (typeof value[0] === 'number' && typeof value[1] === 'number') {
+    return [value[0] > 0 ? value[0] - 360 : value[0], ...value.slice(1)];
+  }
+  return value.map(shiftPacificCoordinate);
+}
+
+function shiftedPacificFeature(country: CountryFeature, shift: boolean): CountryFeature {
+  if (!shift || !country.geometry || typeof country.geometry !== 'object') {
+    return country;
+  }
+  const geometry = country.geometry as { coordinates?: unknown };
+  if (!('coordinates' in geometry)) {
+    return country;
+  }
+  return {
+    ...country,
+    geometry: {
+      ...geometry,
+      coordinates: shiftPacificCoordinate(geometry.coordinates),
+    },
+  };
+}
+
 function labelConfig(region: Region): LabelConfig {
   if (region === 'World') {
     return {
@@ -587,9 +618,14 @@ export const MapPanel = memo(function MapPanel({
         ? geoAlbersUsa()
         : zoomRegion === 'World'
           ? geoEqualEarth()
-          : geoMercator()
-              .center(REGION_CENTER[zoomRegion] ?? [0, 0])
-              .translate([WIDTH / 2, HEIGHT / 2]);
+          : zoomRegion === 'Oceania'
+            ? geoMercator()
+                .rotate([204, 0])
+                .center([0, REGION_CENTER.Oceania?.[1] ?? 0])
+                .translate([WIDTH / 2, HEIGHT / 2])
+            : geoMercator()
+                .center(REGION_CENTER[zoomRegion] ?? [0, 0])
+                .translate([WIDTH / 2, HEIGHT / 2]);
     projection.fitExtent(
       [
         [18, 18],
@@ -611,7 +647,7 @@ export const MapPanel = memo(function MapPanel({
     for (const country of countryFeatures) {
       const key = featureKey(country);
       if (key) {
-        featuresByKey.set(key, country);
+        featuresByKey.set(key, shiftedPacificFeature(country, zoomRegion === 'Oceania' && zoomKeys.has(key)));
       }
     }
 
@@ -619,7 +655,7 @@ export const MapPanel = memo(function MapPanel({
       .map((item) => {
         const projected =
           item.map?.lat !== undefined && item.map.lon !== undefined
-            ? projection([item.map.lon, item.map.lat])
+            ? projection([normalizeLongitudeForRegion(item.map.lon, zoomRegion), item.map.lat])
             : (() => {
                 const key = itemFeatureKey(item);
                 const itemFeature = key ? featuresByKey.get(key) : undefined;
@@ -645,7 +681,7 @@ export const MapPanel = memo(function MapPanel({
         .filter((item) => item.map?.lat !== undefined && item.map.lon !== undefined && item.map.point !== false)
         .filter((item) => mapScope === 'us' || itemInRegion(item, zoomRegion))
         .map((item) => {
-          const projected = projection([item.map!.lon!, item.map!.lat!]);
+          const projected = projection([normalizeLongitudeForRegion(item.map!.lon!, zoomRegion), item.map!.lat!]);
           return projected
             ? {
                 item,
@@ -727,7 +763,7 @@ export const MapPanel = memo(function MapPanel({
   }
 
   return (
-    <div className="map-panel" aria-label="Map" onWheel={handleWheel}>
+    <div className={showZoomControl ? 'map-panel has-toolbar' : 'map-panel'} aria-label="Map" onWheel={handleWheel}>
       {showZoomControl ? (
         <div className="map-toolbar">
           <label>
@@ -779,11 +815,12 @@ export const MapPanel = memo(function MapPanel({
               const solved = key ? mapState.solvedKeys.has(key) : false;
               const active = key && mapState.activeKey ? key === mapState.activeKey : false;
               const recent = solved && key && mapState.recentKey ? key === mapState.recentKey : false;
-              const pathData = mapState.path(country as never);
+              const clickableItem = key ? mapState.clickableItemsByKey.get(key) : undefined;
+              const displayCountry = shiftedPacificFeature(country, zoomRegion === 'Oceania' && Boolean(clickableItem));
+              const pathData = mapState.path(displayCountry as never);
               if (!pathData) {
                 return null;
               }
-              const clickableItem = key ? mapState.clickableItemsByKey.get(key) : undefined;
               const clickable = Boolean(onSelectItem && clickableItem && !solved && !reveal);
               const className = [
                 active ? 'country active' : recent ? 'country solved recent' : solved ? 'country solved' : 'country',

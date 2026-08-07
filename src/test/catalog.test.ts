@@ -457,14 +457,17 @@ describe('catalog', () => {
     expect(actorNames).toEqual([...actorNames].sort((first, second) => sortKey(first, true).localeCompare(sortKey(second, true))));
     const tomCruiseMovies = actorMovies?.variants?.find((variant) => variant.name === 'Tom Cruise')?.items.map((item) => item.answer) ?? [];
     expect(tomCruiseMovies).toEqual(expect.arrayContaining(['Cocktail', 'The Firm']));
-    expect(tomCruiseMovies.filter((answer) => answer.startsWith('Mission: Impossible')).length).toBe(1);
+    expect(tomCruiseMovies.filter((answer) => answer.startsWith('Mission: Impossible')).length).toBeGreaterThanOrEqual(4);
     const tomCruise = actorMovies?.variants?.find((variant) => variant.name === 'Tom Cruise');
-    const missionImpossible = tomCruise?.items.find((item) => item.answer === 'Mission: Impossible');
-    expect(missionImpossible).toBeDefined();
-    expect(matchesItem('Mission Impossible Fallout', missionImpossible!)).toBe(true);
+    const missionImpossibleFallout = tomCruise?.items.find((item) => item.answer === 'Mission: Impossible - Fallout');
+    expect(missionImpossibleFallout).toBeDefined();
+    expect(matchesItem('Mission Impossible Fallout', missionImpossibleFallout!)).toBe(true);
     const ocean = actorMovies?.variants?.find((variant) => variant.name === 'Julia Roberts')?.items.find((item) => item.answer === 'Ocean\'s Eleven');
     expect(ocean).toBeDefined();
     expect(matchesItem('Ocean\'s 11', ocean!)).toBe(true);
+    expect(actorMovies?.variants?.find((variant) => variant.name === 'Brad Pitt')?.items.map((item) => item.answer)).toEqual(
+      expect.arrayContaining(['Ocean\'s Eleven', 'Ocean\'s Twelve']),
+    );
     expect(actorMovies?.variants?.find((variant) => variant.name === 'Edward Norton')?.items.map((item) => item.answer)).toEqual(
       expect.arrayContaining(['Primal Fear', 'American History X', 'Fight Club', 'The Illusionist', 'Glass Onion']),
     );
@@ -530,7 +533,7 @@ describe('catalog', () => {
     expect(new Set(artistSongs?.variants?.map((variant) => variant.items.length)).size).toBeGreaterThan(1);
     expect(actorMovies?.variants?.every((variant) => variant.items.length >= 10)).toBe(true);
     for (const variant of actorMovies?.variants ?? []) {
-      const duplicateKeys = variant.items.map((item) => movieKey(item.answer));
+      const duplicateKeys = variant.items.map((item) => `${item.prompt}-${movieKey(item.answer)}`);
       expect(new Set(duplicateKeys).size, variant.name).toBe(duplicateKeys.length);
     }
     expect(Math.max(...(actorMovies?.variants?.map((variant) => variant.items.length) ?? [0]))).toBeGreaterThan(20);

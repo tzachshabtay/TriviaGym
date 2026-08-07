@@ -421,7 +421,7 @@ input:disabled {
 
 .play-layout.map-only {
   padding-top: 18px;
-  padding-bottom: max(28px, 34vh);
+  padding-bottom: 18px;
 }
 
 .play-main {
@@ -642,6 +642,19 @@ input:disabled {
   aspect-ratio: 1000 / 560;
   border-radius: 6px;
   overflow: hidden;
+}
+
+.map-only .map-panel {
+  margin-bottom: 0;
+}
+
+.map-only .map-panel svg {
+  width: min(100%, calc((100dvh - 140px) * 1.785714));
+  margin-inline: auto;
+}
+
+.map-only .map-panel.has-toolbar svg {
+  width: min(100%, calc((100dvh - 184px) * 1.785714));
 }
 
 .map-loading {
