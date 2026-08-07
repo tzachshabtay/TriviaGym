@@ -1659,7 +1659,7 @@ export const geographyCountries: readonly GeographyCountry[] = [
       "Africa"
     ],
     "capitals": [
-      "Malabo"
+      "Ciudad de la Paz"
     ],
     "area": 28051,
     "featureName": "Equatorial Guinea",
@@ -1678,8 +1678,8 @@ export const geographyCountries: readonly GeographyCountry[] = [
       "dy": -7
     },
     "capitalLatLng": {
-      "lat": 2,
-      "lon": 10
+      "lat": 1.59,
+      "lon": 10.8225
     }
   },
   {
@@ -4783,7 +4783,7 @@ export const geographyCountries: readonly GeographyCountry[] = [
     ],
     "countryLatLng": {
       "lat": -13.58333333,
-      "lon": -166
+      "lon": 190
     },
     "labelOffset": {
       "dx": 8,
@@ -4791,7 +4791,7 @@ export const geographyCountries: readonly GeographyCountry[] = [
     },
     "capitalLatLng": {
       "lat": -13.58333333,
-      "lon": -166
+      "lon": 190
     }
   },
   {
@@ -5726,7 +5726,7 @@ export const geographyCountries: readonly GeographyCountry[] = [
     ],
     "countryLatLng": {
       "lat": -20,
-      "lon": -170
+      "lon": 188
     },
     "labelOffset": {
       "dx": 8,
@@ -5734,7 +5734,7 @@ export const geographyCountries: readonly GeographyCountry[] = [
     },
     "capitalLatLng": {
       "lat": -20,
-      "lon": -170
+      "lon": 188
     }
   },
   {

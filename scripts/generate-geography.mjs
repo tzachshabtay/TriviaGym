@@ -45,6 +45,13 @@ const manualCountries = [
   },
 ];
 
+const countryDataOverrides = {
+  GNQ: {
+    capital: ['Ciudad de la Paz'],
+    capitalInfo: { latlng: [1.59, 10.8225] },
+  },
+};
+
 function cleanName(value) {
   return value?.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -130,18 +137,26 @@ function mapPoint(country, point) {
   }
   const [lat, lon] = point;
   if (country.cca3 === 'WSM') {
-    return { lat, lon: -166 };
+    return { lat, lon: 190 };
   }
   if (country.cca3 === 'TON') {
-    return { lat, lon: -170 };
+    return { lat, lon: 188 };
   }
   return { lat, lon };
+}
+
+function applyCountryDataOverride(country) {
+  return {
+    ...country,
+    ...(countryDataOverrides[country.cca3] ?? {}),
+  };
 }
 
 function countriesForGame() {
   return [...countries, ...manualCountries]
     .filter((country) => country.independent || country.unMember || sporcleExtraCountryCodes.has(country.cca3))
-    .filter((country) => continentFor(country) && continentFor(country) !== 'Antarctica');
+    .filter((country) => continentFor(country) && continentFor(country) !== 'Antarctica')
+    .map(applyCountryDataOverride);
 }
 
 function continentsFor(country) {

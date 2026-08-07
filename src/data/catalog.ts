@@ -1081,6 +1081,17 @@ const actorFilmographyAdditions: Array<{ actor: string; movies: TimedPiece[] }> 
     ],
   },
   {
+    actor: 'Edward Norton',
+    movies: [
+      [1996, 'Primal Fear'], [1996, 'Everyone Says I Love You'], [1996, 'The People vs. Larry Flynt'], [1998, 'Rounders'], [1998, 'American History X'],
+      [1999, 'Fight Club'], [2000, 'Keeping the Faith'], [2001, 'The Score'], [2002, 'Death to Smoochy'], [2002, 'Frida'],
+      [2002, 'Red Dragon'], [2002, '25th Hour'], [2003, 'The Italian Job'], [2005, 'Kingdom of Heaven'], [2006, 'The Illusionist'],
+      [2006, 'The Painted Veil'], [2008, 'The Incredible Hulk'], [2009, 'Leaves of Grass'], [2010, 'Stone'], [2012, 'Moonrise Kingdom'],
+      [2012, 'The Bourne Legacy'], [2014, 'The Grand Budapest Hotel'], [2014, 'Birdman'], [2016, 'Sausage Party'], [2016, 'Collateral Beauty'],
+      [2018, 'Isle of Dogs'], [2019, 'Motherless Brooklyn'], [2022, 'Glass Onion'], [2023, 'Asteroid City'], [2024, 'A Complete Unknown'],
+    ],
+  },
+  {
     actor: 'Anne Hathaway',
     movies: [
       [2001, 'The Princess Diaries'], [2004, 'Ella Enchanted'], [2005, 'Brokeback Mountain'], [2006, 'The Devil Wears Prada'], [2007, 'Becoming Jane'],
@@ -2458,6 +2469,12 @@ function capitalAliasesFor(countryCode: string, capitals: readonly string[]) {
   if (countryCode === 'USA') {
     aliases.push('Washington DC', 'DC');
   }
+  if (countryCode === 'BOL') {
+    aliases.push('La Paz');
+  }
+  if (countryCode === 'MNG') {
+    aliases.push('Ulaanbaatar');
+  }
   return aliases;
 }
 
@@ -2668,8 +2685,39 @@ function sortByDisplayName<T extends { actor?: string; artist?: string }>(entrie
   });
 }
 
+function movieDuplicateKey(title: string) {
+  const normalizedWords = title
+    .replace(/&/g, ' and ')
+    .replace(/['’]/g, '')
+    .toLowerCase()
+    .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen)\b/g, (word) => {
+      const numbers: Record<string, string> = {
+        one: '1',
+        two: '2',
+        three: '3',
+        four: '4',
+        five: '5',
+        six: '6',
+        seven: '7',
+        eight: '8',
+        nine: '9',
+        ten: '10',
+        eleven: '11',
+        twelve: '12',
+        thirteen: '13',
+      };
+      return numbers[word] ?? word;
+    })
+    .replace(/\bii\b/g, '2')
+    .replace(/\biii\b/g, '3')
+    .replace(/\biv\b/g, '4')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return slug(normalizedWords);
+}
+
 function franchiseKey(title: string) {
-  const normalized = slug(title);
+  const normalized = movieDuplicateKey(title);
   const seriesPrefixes = [
     'mission-impossible',
     'star-wars',
@@ -2685,6 +2733,7 @@ function franchiseKey(title: string) {
     'men-in-black',
     'bad-boys',
     'oceans',
+    'ocean-s',
     'thor',
     'avengers',
     'captain-america',
@@ -2701,19 +2750,66 @@ function franchiseKey(title: string) {
   return seriesPrefixes.find((prefix) => normalized === prefix || normalized.startsWith(`${prefix}-`)) ?? normalized;
 }
 
-function answerListVariant(prefix: string, name: string, pieces: TimedPiece[], options: { collapseFranchises?: boolean } = {}) {
+function numberedTitleAliases(title: string) {
+  const pairs = [
+    ['One', '1'],
+    ['Two', '2'],
+    ['Three', '3'],
+    ['Four', '4'],
+    ['Five', '5'],
+    ['Six', '6'],
+    ['Seven', '7'],
+    ['Eight', '8'],
+    ['Nine', '9'],
+    ['Ten', '10'],
+    ['Eleven', '11'],
+    ['Twelve', '12'],
+    ['Thirteen', '13'],
+  ];
+  const aliases = new Set<string>();
+  for (const [word, number] of pairs) {
+    const wordPattern = new RegExp(`\\b${word}\\b`, 'i');
+    const numberPattern = new RegExp(`\\b${number}\\b`);
+    if (wordPattern.test(title)) {
+      aliases.add(title.replace(wordPattern, number));
+    }
+    if (numberPattern.test(title)) {
+      aliases.add(title.replace(numberPattern, word));
+    }
+  }
+  return [...aliases].filter((alias) => movieDuplicateKey(alias) === movieDuplicateKey(title) && alias !== title);
+}
+
+function answerListVariant(prefix: string, name: string, pieces: TimedPiece[], options: { collapseFranchises?: boolean; numberAliases?: boolean } = {}) {
   const uniquePieces = [...pieces]
     .sort(([firstYear, firstTitle], [secondYear, secondTitle]) => firstYear - secondYear || firstTitle.localeCompare(secondTitle))
-    .filter(([, answer], index, sortedPieces) => sortedPieces.findIndex(([, candidate]) => candidate.toLowerCase() === answer.toLowerCase()) === index)
-    .filter(([, answer], index, sortedPieces) => !options.collapseFranchises || sortedPieces.findIndex(([, candidate]) => franchiseKey(candidate) === franchiseKey(answer)) === index);
+    .reduce<Array<[number, string, string[]]>>((kept, [year, answer]) => {
+      const duplicateKey = options.collapseFranchises ? franchiseKey(answer) : movieDuplicateKey(answer);
+      const existing = kept.find(([, candidate]) => {
+        const candidateKey = options.collapseFranchises ? franchiseKey(candidate) : movieDuplicateKey(candidate);
+        return candidateKey === duplicateKey;
+      });
+      if (existing) {
+        if (!existing[2].some((alias) => movieDuplicateKey(alias) === movieDuplicateKey(answer))) {
+          existing[2].push(answer);
+        }
+        return kept;
+      }
+      kept.push([year, answer, []]);
+      return kept;
+    }, []);
   return {
     id: slug(name),
     name,
-    items: uniquePieces.map(([year, answer], index) => ({
-      id: `${prefix}-${slug(name)}-${year}-${index}`,
-      prompt: String(year),
-      answer,
-    })),
+    items: uniquePieces.map(([year, answer, aliases], index) => {
+      const answerAliases = [...new Set([...(options.numberAliases ? numberedTitleAliases(answer) : []), ...aliases])];
+      return {
+        id: `${prefix}-${slug(name)}-${year}-${index}`,
+        prompt: String(year),
+        answer,
+        aliases: answerAliases.length ? answerAliases : undefined,
+      };
+    }),
   };
 }
 
@@ -3206,11 +3302,11 @@ const cultureEntertainmentGames: GameDefinition[] = [
       'none',
       'Slot',
       'Movie',
-      answerListVariant('actor-movies', expandedActorFilmographies[0].actor, expandedActorFilmographies[0].movies).items,
+      answerListVariant('actor-movies', expandedActorFilmographies[0].actor, expandedActorFilmographies[0].movies, { collapseFranchises: true, numberAliases: true }).items,
     ),
     description: 'Choose an actor, then name as many of their famous movies as you can.',
     variantLabel: 'Actor',
-    variants: expandedActorFilmographies.map(({ actor, movies }) => answerListVariant('actor-movies', actor, movies)),
+    variants: expandedActorFilmographies.map(({ actor, movies }) => answerListVariant('actor-movies', actor, movies, { collapseFranchises: true, numberAliases: true })),
   },
   promptGame(
     'movie-quotes',

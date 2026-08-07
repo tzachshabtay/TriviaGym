@@ -20,6 +20,10 @@ export function answerTokens(item: GameItem) {
     if (withoutTrailingYear && withoutTrailingYear !== token && /\D/.test(withoutTrailingYear)) {
       tokens.push(withoutTrailingYear);
     }
+    const compact = token.replace(/\s+/g, '');
+    if (compact && compact !== token && compact.length > 2) {
+      tokens.push(compact);
+    }
   }
   return [...new Set(tokens)];
 }

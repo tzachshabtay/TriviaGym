@@ -16,6 +16,16 @@ describe('answer matcher', () => {
     expect(matchesItem('DC', item!)).toBe(true);
   });
 
+  it('does not require punctuation symbols in answers', () => {
+    const capitals = games.find((candidate) => candidate.id === 'capitals-world-sprint');
+    const chad = capitals?.items.find((candidate) => candidate.prompt === 'Chad');
+    const tonga = capitals?.items.find((candidate) => candidate.prompt === 'Tonga');
+    expect(chad).toBeDefined();
+    expect(tonga).toBeDefined();
+    expect(matchesItem('ndjamena', chad!)).toBe(true);
+    expect(matchesItem('nukualofa', tonga!)).toBe(true);
+  });
+
   it('accepts common anatomy shorthand names', () => {
     const muscles = games.find((candidate) => candidate.id === 'major-muscles-body-map');
     const bones = games.find((candidate) => candidate.id === 'bones-skeleton-map');
@@ -114,6 +124,21 @@ describe('answer matcher', () => {
     expect(candle).toBeDefined();
     expect(matchesItem('candle in the wind', candle!)).toBe(true);
     expect(buildAnswerIndex(eltonJohn!.items).get(normalizeAnswer('candle in the wind'))?.answer).toBe('Candle in the Wind 1997');
+  });
+
+  it('uses current and supplemental world capital answers', () => {
+    const capitals = games.find((candidate) => candidate.id === 'capitals-world-sprint');
+    const bolivia = capitals?.items.find((candidate) => candidate.prompt === 'Bolivia');
+    const mongolia = capitals?.items.find((candidate) => candidate.prompt === 'Mongolia');
+    const equatorialGuinea = capitals?.items.find((candidate) => candidate.prompt === 'Equatorial Guinea');
+    expect(bolivia).toBeDefined();
+    expect(mongolia).toBeDefined();
+    expect(equatorialGuinea).toBeDefined();
+    expect(matchesItem('La Paz', bolivia!)).toBe(true);
+    expect(matchesItem('Ulaanbaatar', mongolia!)).toBe(true);
+    expect(equatorialGuinea?.answer).toBe('Ciudad de la Paz');
+    expect(matchesItem('Ciudad de la Paz', equatorialGuinea!)).toBe(true);
+    expect(matchesItem('Malabo', equatorialGuinea!)).toBe(false);
   });
 });
 
@@ -373,6 +398,31 @@ describe('catalog', () => {
       const lastStart = parts.length >= 3 && particles.has(parts[parts.length - 2]) ? parts.length - 2 : parts.length - 1;
       return `${parts.slice(lastStart).join(' ')} ${parts.slice(0, lastStart).join(' ')}`;
     };
+    const movieKey = (title: string) =>
+      title
+        .replace(/&/g, ' and ')
+        .replace(/['’]/g, '')
+        .toLowerCase()
+        .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen)\b/g, (word) => {
+          const numbers: Record<string, string> = {
+            one: '1',
+            two: '2',
+            three: '3',
+            four: '4',
+            five: '5',
+            six: '6',
+            seven: '7',
+            eight: '8',
+            nine: '9',
+            ten: '10',
+            eleven: '11',
+            twelve: '12',
+            thirteen: '13',
+          };
+          return numbers[word] ?? word;
+        })
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
     expect(actorMovies?.variantLabel).toBe('Actor');
     expect(actorMovies?.variants?.length).toBeGreaterThanOrEqual(95);
     expect(actorMovies?.variants?.find((variant) => variant.name === 'Scarlett Johansson')?.items.map((item) => item.answer)).toEqual(
@@ -391,6 +441,7 @@ describe('catalog', () => {
         'Kevin Spacey',
         'Ben Stiller',
         'Bradley Cooper',
+        'Edward Norton',
         'Robert Downey Jr.',
         'Ryan Reynolds',
         'Jake Gyllenhaal',
@@ -406,7 +457,17 @@ describe('catalog', () => {
     expect(actorNames).toEqual([...actorNames].sort((first, second) => sortKey(first, true).localeCompare(sortKey(second, true))));
     const tomCruiseMovies = actorMovies?.variants?.find((variant) => variant.name === 'Tom Cruise')?.items.map((item) => item.answer) ?? [];
     expect(tomCruiseMovies).toEqual(expect.arrayContaining(['Cocktail', 'The Firm']));
-    expect(tomCruiseMovies.filter((answer) => answer.startsWith('Mission: Impossible')).length).toBeGreaterThan(1);
+    expect(tomCruiseMovies.filter((answer) => answer.startsWith('Mission: Impossible')).length).toBe(1);
+    const tomCruise = actorMovies?.variants?.find((variant) => variant.name === 'Tom Cruise');
+    const missionImpossible = tomCruise?.items.find((item) => item.answer === 'Mission: Impossible');
+    expect(missionImpossible).toBeDefined();
+    expect(matchesItem('Mission Impossible Fallout', missionImpossible!)).toBe(true);
+    const ocean = actorMovies?.variants?.find((variant) => variant.name === 'Julia Roberts')?.items.find((item) => item.answer === 'Ocean\'s Eleven');
+    expect(ocean).toBeDefined();
+    expect(matchesItem('Ocean\'s 11', ocean!)).toBe(true);
+    expect(actorMovies?.variants?.find((variant) => variant.name === 'Edward Norton')?.items.map((item) => item.answer)).toEqual(
+      expect.arrayContaining(['Primal Fear', 'American History X', 'Fight Club', 'The Illusionist', 'Glass Onion']),
+    );
     expect(actorMovies?.variants?.find((variant) => variant.name === 'Kevin Costner')?.items.map((item) => item.answer)).toEqual(
       expect.arrayContaining(['American Flyers', 'Field of Dreams', 'Dances with Wolves', 'The Bodyguard', 'Waterworld', 'The Highwaymen']),
     );
@@ -467,7 +528,11 @@ describe('catalog', () => {
     }
     expect(new Set(actorMovies?.variants?.map((variant) => variant.items.length)).size).toBeGreaterThan(1);
     expect(new Set(artistSongs?.variants?.map((variant) => variant.items.length)).size).toBeGreaterThan(1);
-    expect(actorMovies?.variants?.every((variant) => variant.items.length >= 24)).toBe(true);
+    expect(actorMovies?.variants?.every((variant) => variant.items.length >= 10)).toBe(true);
+    for (const variant of actorMovies?.variants ?? []) {
+      const duplicateKeys = variant.items.map((item) => movieKey(item.answer));
+      expect(new Set(duplicateKeys).size, variant.name).toBe(duplicateKeys.length);
+    }
     expect(Math.max(...(actorMovies?.variants?.map((variant) => variant.items.length) ?? [0]))).toBeGreaterThan(20);
     expect(Math.max(...(artistSongs?.variants?.map((variant) => variant.items.length) ?? [0]))).toBeGreaterThanOrEqual(15);
   });

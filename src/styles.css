@@ -539,6 +539,7 @@ input:disabled {
 }
 
 .map-panel {
+  position: relative;
   margin-bottom: 14px;
   padding: 10px;
   background: #a8d1d1;
@@ -573,6 +574,66 @@ input:disabled {
   border: 1px solid #7ea89e;
   border-radius: 8px;
   font-weight: 850;
+}
+
+.map-offscreen-flash {
+  position: absolute;
+  z-index: 3;
+  top: 72px;
+  max-width: min(260px, 42%);
+  padding: 8px 11px;
+  color: #143d34;
+  background: rgba(255, 250, 242, 0.95);
+  border: 1px solid rgba(20, 61, 52, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(20, 61, 52, 0.16);
+  font-size: 0.86rem;
+  font-weight: 900;
+  pointer-events: none;
+  animation: map-offscreen-flash 2.4s ease-out forwards;
+}
+
+.map-offscreen-flash span {
+  opacity: 0.78;
+}
+
+.map-offscreen-flash.left {
+  left: 16px;
+}
+
+.map-offscreen-flash.right {
+  right: 16px;
+}
+
+.map-offscreen-flash.top {
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%);
+}
+
+.map-offscreen-flash.bottom {
+  left: 50%;
+  top: auto;
+  bottom: 18px;
+  transform: translateX(-50%);
+}
+
+@keyframes map-offscreen-flash {
+  0% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  72% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 .map-panel svg {

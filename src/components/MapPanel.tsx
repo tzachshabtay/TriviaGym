@@ -36,7 +36,7 @@ const REGION_BOUNDS: Record<Exclude<Region, 'World'>, [[number, number], [number
   Europe: [[-10, 35], [34, 71]],
   'North America': [[-168, 7], [-50, 73]],
   'South America': [[-84, -57], [-32, 14]],
-  Oceania: [[110, -50], [198, 5]],
+  Oceania: [[110, -50], [201, 5]],
 };
 const REGION_SCALE: Record<Exclude<Region, 'World'>, number> = {
   Africa: 5.2,
@@ -44,7 +44,7 @@ const REGION_SCALE: Record<Exclude<Region, 'World'>, number> = {
   Europe: 5.45,
   'North America': 4.65,
   'South America': 5.85,
-  Oceania: 6.45,
+  Oceania: 6.25,
 };
 const REGION_CENTER: Partial<Record<Region, [number, number]>> = {
   Africa: [18, 1],
@@ -52,7 +52,7 @@ const REGION_CENTER: Partial<Record<Region, [number, number]>> = {
   Europe: [12, 53],
   'North America': [-108, 42],
   'South America': [-60, -21],
-  Oceania: [151, -22],
+  Oceania: [156, -22],
 };
 const REGION_OFFSET: Partial<Record<Region, [number, number]>> = {
   Europe: [-220, 28],
@@ -102,6 +102,23 @@ function itemInRegion(item: GameItem, region: Region) {
     return true;
   }
   return item.map?.regions?.includes(region) ?? regionForItem(item) === region;
+}
+
+function regionDirection(fromRegion: Region, toRegion: Exclude<Region, 'World'>) {
+  const fromCenter = fromRegion === 'World' ? [0, 0] : REGION_CENTER[fromRegion];
+  const toCenter = REGION_CENTER[toRegion];
+  if (!fromCenter || !toCenter) {
+    return 'left';
+  }
+  let dx = toCenter[0] - fromCenter[0];
+  while (dx > 180) {
+    dx -= 360;
+  }
+  while (dx < -180) {
+    dx += 360;
+  }
+  const dy = toCenter[1] - fromCenter[1];
+  return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'bottom' : 'top';
 }
 
 function boundsPolygon(region: Region, features: CountryFeature[]) {
@@ -664,6 +681,43 @@ export const MapPanel = memo(function MapPanel({
     return REGIONS.filter((region) => regions.has(region));
   }, [items]);
 
+  const regionProgress = useMemo(() => {
+    const progress = new Map<Region, { solved: number; total: number }>();
+    for (const region of zoomOptions) {
+      const regionItems = region === 'World' ? items : items.filter((item) => itemInRegion(item, region));
+      progress.set(region, {
+        solved: regionItems.filter((item) => solvedIds.has(item.id)).length,
+        total: regionItems.length,
+      });
+    }
+    return progress;
+  }, [items, solvedIds, zoomOptions]);
+
+  const offscreenSolvedItem = useMemo(() => {
+    if (mapScope !== 'world' || zoomRegion === 'World' || !priorityId) {
+      return undefined;
+    }
+    const item = items.find((candidate) => candidate.id === priorityId);
+    if (!item || itemInRegion(item, zoomRegion)) {
+      return undefined;
+    }
+    const itemRegion = regionForItem(item);
+    if (!itemRegion || itemRegion === 'World') {
+      return undefined;
+    }
+    return {
+      direction: regionDirection(zoomRegion, itemRegion),
+      id: item.id,
+      label: item.map?.label ?? item.answer,
+      region: itemRegion,
+    };
+  }, [items, mapScope, priorityId, zoomRegion]);
+
+  function zoomOptionLabel(region: Region) {
+    const progress = regionProgress.get(region);
+    return progress ? `${region} (${progress.solved}/${progress.total})` : region;
+  }
+
   if (!mapState) {
     return (
       <div className="map-panel map-loading" aria-label="Map">
@@ -681,11 +735,16 @@ export const MapPanel = memo(function MapPanel({
             <select value={zoomRegion} onChange={(event) => setZoomRegion(event.target.value as Region)} data-testid="map-zoom-select">
               {zoomOptions.map((region) => (
                 <option key={region} value={region}>
-                  {region}
+                  {zoomOptionLabel(region)}
                 </option>
               ))}
             </select>
           </label>
+        </div>
+      ) : null}
+      {offscreenSolvedItem ? (
+        <div key={offscreenSolvedItem.id} className={`map-offscreen-flash ${offscreenSolvedItem.direction}`}>
+          {offscreenSolvedItem.label} <span>({offscreenSolvedItem.region})</span>
         </div>
       ) : null}
       <svg
