@@ -50,7 +50,9 @@ export function buildAnswerIndex(items: GameItem[]) {
 
 export function matchesItem(input: string, item: GameItem) {
   const normalized = normalizeAnswer(input);
-  return normalized.length > 0 && answerTokens(item).includes(normalized);
+  const compact = normalized.replace(/\s+/g, '');
+  const candidates = compact && compact !== normalized && compact.length > 2 ? [normalized, compact] : [normalized];
+  return normalized.length > 0 && candidates.some((candidate) => answerTokens(item).includes(candidate));
 }
 
 export function findMatchingItem(input: string, items: GameItem[]) {

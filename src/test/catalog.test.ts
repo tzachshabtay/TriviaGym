@@ -20,10 +20,13 @@ describe('answer matcher', () => {
     const capitals = games.find((candidate) => candidate.id === 'capitals-world-sprint');
     const chad = capitals?.items.find((candidate) => candidate.prompt === 'Chad');
     const tonga = capitals?.items.find((candidate) => candidate.prompt === 'Tonga');
+    const antigua = capitals?.items.find((candidate) => candidate.prompt === 'Antigua and Barbuda');
     expect(chad).toBeDefined();
     expect(tonga).toBeDefined();
+    expect(antigua).toBeDefined();
     expect(matchesItem('ndjamena', chad!)).toBe(true);
     expect(matchesItem('nukualofa', tonga!)).toBe(true);
+    expect(matchesItem('st johns', antigua!)).toBe(true);
   });
 
   it('accepts common anatomy shorthand names', () => {
