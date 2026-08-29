@@ -2475,6 +2475,15 @@ function capitalAliasesFor(countryCode: string, capitals: readonly string[]) {
   if (countryCode === 'MNG') {
     aliases.push('Ulaanbaatar');
   }
+  if (countryCode === 'KIR') {
+    aliases.push('Tarawa');
+  }
+  if (countryCode === 'SWZ') {
+    aliases.push('Mbabane');
+  }
+  if (countryCode === 'UKR') {
+    aliases.push('Kiev');
+  }
   return aliases;
 }
 
