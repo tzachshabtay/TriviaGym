@@ -79,6 +79,9 @@ function visualSurfaceName(game: GameDefinition) {
   if (game.visual === 'anatomy') {
     return 'body map';
   }
+  if (game.visual === 'image') {
+    return 'image';
+  }
   return 'map';
 }
 
@@ -89,7 +92,7 @@ function visualReverseGame(game: GameDefinition): GameDefinition {
     description: `Given the ${game.answerLabel.toLowerCase()}, click the correct spot on the ${visualSurfaceName(game)}.`,
     mode: 'prompt',
     promptLabel: game.answerLabel,
-    answerLabel: 'Map point',
+    answerLabel: game.visual === 'image' ? 'Image' : 'Map point',
     inputPlaceholder: `Click the ${visualSurfaceName(game)}`,
     items: game.items.map((item) => ({
       ...item,
@@ -122,7 +125,7 @@ function textReverseGame(game: GameDefinition): GameDefinition {
 }
 
 export function GameRunner({ game, initialReversed = false, initialVariantId, onReverseChange, onVariantChange, onBack }: GameRunnerProps) {
-  const canReverseByClick = isVisualPinpointGame(game);
+  const canReverseByClick = isVisualPinpointGame(game) || game.clickReverse === true;
   const canReverse = canReverseByClick || Boolean(game.reverse);
   const [isReversed, setIsReversed] = useState(initialReversed && canReverse);
   const [variantState, setVariantState] = useState<VariantState>(() => variantStateFor(game, initialVariantId));
@@ -640,7 +643,7 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
               reveal={reveal}
               solvedCount={solvedCount}
               total={total}
-              onSelectItem={playGame.mode === 'prompt' && !isOver ? selectBoardItem : undefined}
+              onSelectItem={isClickReverse && playGame.visual === 'image' ? selectVisualItem : playGame.mode === 'prompt' && !isOver ? selectBoardItem : undefined}
             />
           ) : null}
         </div>

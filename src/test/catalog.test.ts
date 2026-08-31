@@ -305,6 +305,8 @@ describe('catalog', () => {
     const musclePinpoint = games.find((game) => game.id === 'major-muscles-pinpoint');
     const skeletonMap = games.find((game) => game.id === 'bones-skeleton-map');
     const bonePinpoint = games.find((game) => game.id === 'bones-pinpoint');
+    const dinosaurList = games.find((game) => game.id === 'dinosaur-types-list');
+    const dinosaurImages = games.find((game) => game.id === 'dinosaur-images');
     expect(planetPinpoint?.visual).toBe('solar');
     expect(planetPinpoint?.mode).toBe('prompt');
     expect(planetPinpoint?.items.length).toBe(8);
@@ -332,6 +334,17 @@ describe('catalog', () => {
     expect(skeletonMap?.items.find((item) => item.answer === 'Tibia')?.prompt).toBe('shin, front');
     expect(bonePinpoint?.visual).toBe('anatomy');
     expect(bonePinpoint?.mode).toBe('prompt');
+    expect(dinosaurList?.subcategory).toBe('Paleontology');
+    expect(dinosaurList?.collection).toBe('Dinosaurs');
+    expect(dinosaurList?.mode).toBe('list');
+    expect(dinosaurList?.items.length).toBeGreaterThanOrEqual(75);
+    expect(dinosaurList?.items.map((item) => item.answer)).toEqual(expect.arrayContaining(['Tyrannosaurus', 'Triceratops', 'Velociraptor', 'Stegosaurus']));
+    expect(matchesItem('t rex', dinosaurList!.items.find((item) => item.answer === 'Tyrannosaurus')!)).toBe(true);
+    expect(dinosaurImages?.visual).toBe('image');
+    expect(dinosaurImages?.mode).toBe('prompt');
+    expect(dinosaurImages?.clickReverse).toBe(true);
+    expect(dinosaurImages?.items.length).toBeGreaterThanOrEqual(25);
+    expect(dinosaurImages?.items.every((item) => item.imageUrl?.startsWith('https://upload.wikimedia.org/'))).toBe(true);
   });
 
   it('keeps curated trivia decks large enough to practice', () => {
@@ -606,6 +619,7 @@ describe('routes', () => {
   it('creates and parses category collection paths', () => {
     expect(catalogPath('geography', 'Capital Cities', 'World')).toBe('/categories/geography/world/capital-cities');
     expect(catalogPath('science', 'Scientists and Inventions', 'People')).toBe('/categories/science/people/scientists-and-inventions');
+    expect(catalogPath('science', 'Dinosaurs', 'Paleontology')).toBe('/categories/science/paleontology/dinosaurs');
     expect(catalogPath('geography', 'US States', 'North America')).toBe('/categories/geography/north-america/us-states');
     expect(catalogPath('geography', 'Countries', 'Europe', '/TriviaGym/')).toBe('/TriviaGym/categories/geography/europe/countries');
     expect(catalogRouteFromPath('/categories/geography/world/countries', games)).toEqual({
@@ -642,6 +656,11 @@ describe('routes', () => {
       category: 'science',
       collection: 'Human Body',
       subcategory: 'Biology',
+    });
+    expect(catalogRouteFromPath('/categories/science/paleontology/dinosaurs', games)).toEqual({
+      category: 'science',
+      collection: 'Dinosaurs',
+      subcategory: 'Paleontology',
     });
   });
 

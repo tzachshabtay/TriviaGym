@@ -49,7 +49,7 @@ try {
     }
 
     addRoute(routes, gamePath(game.id, false, undefined, ''));
-    const hasReverseRoute = Boolean(game.reverse) || isVisualPinpointGame(game);
+    const hasReverseRoute = Boolean(game.reverse) || game.clickReverse === true || isVisualPinpointGame(game);
     if (hasReverseRoute) {
       addRoute(routes, gamePath(game.id, true, undefined, ''));
     }

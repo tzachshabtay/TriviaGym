@@ -66,6 +66,7 @@ export type GameDefinition = {
     name: string;
     items: GameItem[];
   }>;
+  clickReverse?: boolean;
   reverse?: {
     title: string;
     description: string;

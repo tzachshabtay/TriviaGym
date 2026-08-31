@@ -241,6 +241,121 @@ const landmarkItems: GameItem[] = [
   item('blue-mosque', 'Historic mosque facing Hagia Sophia', 'Blue Mosque', ['Sultan Ahmed Mosque'], 'Türkiye', 41.0054, 28.9768),
 ];
 
+const dinosaurTypes: Array<[string, string, string[]?]> = [
+  ['Acrocanthosaurus', 'Early Cretaceous allosauroid theropod from North America'],
+  ['Alamosaurus', 'Late Cretaceous titanosaur sauropod from North America'],
+  ['Albertosaurus', 'Late Cretaceous tyrannosaur from western North America'],
+  ['Allosaurus', 'Large Jurassic theropod predator'],
+  ['Amargasaurus', 'Early Cretaceous sauropod with tall neck spines'],
+  ['Ankylosaurus', 'Armored Late Cretaceous dinosaur with a tail club'],
+  ['Apatosaurus', 'Large Jurassic sauropod', ['Brontosaurus excelsus group']],
+  ['Argentinosaurus', 'Giant Cretaceous titanosaur sauropod'],
+  ['Baryonyx', 'Fish-eating spinosaurid theropod'],
+  ['Brachiosaurus', 'High-shouldered Jurassic sauropod'],
+  ['Brontosaurus', 'Massive Jurassic sauropod'],
+  ['Camarasaurus', 'Common Jurassic sauropod with a boxy skull'],
+  ['Carcharodontosaurus', 'Giant African theropod named for shark-like teeth'],
+  ['Carnotaurus', 'Horned South American abelisaurid theropod'],
+  ['Centrosaurus', 'Ceratopsian dinosaur with a large nasal horn'],
+  ['Ceratosaurus', 'Jurassic theropod with a horned snout'],
+  ['Citipati', 'Crested oviraptorid theropod'],
+  ['Coelophysis', 'Slender early theropod from the Late Triassic'],
+  ['Compsognathus', 'Small Jurassic theropod'],
+  ['Corythosaurus', 'Duck-billed dinosaur with a helmet-like crest'],
+  ['Daspletosaurus', 'Tyrannosaur closely related to Tyrannosaurus'],
+  ['Deinonychus', 'Sickle-clawed dromaeosaurid theropod'],
+  ['Dilophosaurus', 'Early Jurassic theropod with paired head crests'],
+  ['Diplodocus', 'Long-tailed Jurassic sauropod'],
+  ['Dreadnoughtus', 'Giant Cretaceous titanosaur sauropod'],
+  ['Dryosaurus', 'Fast-running Jurassic ornithopod'],
+  ['Edmontosaurus', 'Large hadrosaur from the Late Cretaceous'],
+  ['Eoraptor', 'Early dinosaur from the Late Triassic'],
+  ['Euoplocephalus', 'Armored ankylosaurid dinosaur'],
+  ['Gallimimus', 'Ostrich-like ornithomimid theropod'],
+  ['Giganotosaurus', 'Giant South American theropod'],
+  ['Hadrosaurus', 'Namesake duck-billed dinosaur'],
+  ['Herrerasaurus', 'Early carnivorous dinosaur from Argentina'],
+  ['Hesperosaurus', 'Jurassic stegosaur from North America'],
+  ['Heterodontosaurus', 'Small ornithischian with varied tooth shapes'],
+  ['Hypsilophodon', 'Small agile ornithopod'],
+  ['Iguanodon', 'Thumb-spiked ornithopod from the Early Cretaceous'],
+  ['Kentrosaurus', 'African stegosaur with shoulder spikes'],
+  ['Lambeosaurus', 'Crested hadrosaur from North America'],
+  ['Leaellynasaura', 'Small Australian ornithopod'],
+  ['Lesothosaurus', 'Small early ornithischian'],
+  ['Maiasaura', 'Hadrosaur famous for nesting evidence'],
+  ['Mamenchisaurus', 'Chinese sauropod with an extremely long neck'],
+  ['Megalosaurus', 'Historically first named non-avian dinosaur genus'],
+  ['Microraptor', 'Small four-winged dromaeosaurid'],
+  ['Minmi', 'Small armored dinosaur from Australia'],
+  ['Mononykus', 'Small alvarezsaurid with one large claw'],
+  ['Muttaburrasaurus', 'Large Australian ornithopod'],
+  ['Nigersaurus', 'Wide-mouthed sauropod from Africa'],
+  ['Nodosaurus', 'Armored nodosaurid dinosaur'],
+  ['Ornithomimus', 'Ostrich-like theropod'],
+  ['Ouranosaurus', 'Sail-backed iguanodontian ornithopod'],
+  ['Oviraptor', 'Beaked oviraptorosaur theropod'],
+  ['Pachycephalosaurus', 'Dome-headed Late Cretaceous dinosaur'],
+  ['Parasaurolophus', 'Hadrosaur with a long backward crest'],
+  ['Patagotitan', 'Giant Patagonian titanosaur sauropod'],
+  ['Plateosaurus', 'Large Late Triassic sauropodomorph'],
+  ['Protoceratops', 'Small hornless ceratopsian from Mongolia'],
+  ['Psittacosaurus', 'Parrot-beaked early ceratopsian'],
+  ['Saltasaurus', 'Armored titanosaur sauropod'],
+  ['Saurolophus', 'Duck-billed dinosaur with a spike-like crest'],
+  ['Sauropelta', 'Armored nodosaurid from the Early Cretaceous'],
+  ['Scutellosaurus', 'Small armored early ornithischian'],
+  ['Shantungosaurus', 'Very large hadrosaur from China'],
+  ['Sinosauropteryx', 'Small feathered theropod'],
+  ['Spinosaurus', 'Sail-backed spinosaurid theropod'],
+  ['Stegosaurus', 'Plated Jurassic dinosaur with tail spikes'],
+  ['Struthiomimus', 'Ostrich-mimic theropod from North America'],
+  ['Styracosaurus', 'Ceratopsian with long frill spikes'],
+  ['Suchomimus', 'Crocodile-snouted spinosaurid theropod'],
+  ['Tarbosaurus', 'Asian tyrannosaur from the Late Cretaceous'],
+  ['Tenontosaurus', 'Large ornithopod associated with Deinonychus fossils'],
+  ['Therizinosaurus', 'Long-clawed therizinosaurid theropod'],
+  ['Torosaurus', 'Large ceratopsian with a long frill'],
+  ['Triceratops', 'Three-horned ceratopsian dinosaur'],
+  ['Tsintaosaurus', 'Crested hadrosaur from China'],
+  ['Tyrannosaurus', 'Famous Late Cretaceous apex predator', ['T. rex', 'T rex', 'Tyrannosaurus rex']],
+  ['Utahraptor', 'Large sickle-clawed dromaeosaurid'],
+  ['Velociraptor', 'Small sickle-clawed dromaeosaurid theropod'],
+  ['Yutyrannus', 'Large feathered tyrannosauroid'],
+];
+
+const dinosaurImageUrls: Record<string, string> = {
+  Tyrannosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Tyrannosaurus_Rex_Holotype.jpg/330px-Tyrannosaurus_Rex_Holotype.jpg',
+  Triceratops: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/LA-Triceratops_mount-2.jpg/330px-LA-Triceratops_mount-2.jpg',
+  Velociraptor: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Velociraptor_skeleton_white_background.jpg/330px-Velociraptor_skeleton_white_background.jpg',
+  Stegosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Journal.pone.0138352.g001A.jpg/330px-Journal.pone.0138352.g001A.jpg',
+  Brachiosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Brachiosaurus_mount.jpg/330px-Brachiosaurus_mount.jpg',
+  Brontosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Brontosaurus_excelsus_remount_in_the_Peabody_Museum.jpg/330px-Brontosaurus_excelsus_remount_in_the_Peabody_Museum.jpg',
+  Apatosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Apatosaurus_louisae_-_CM.jpg/330px-Apatosaurus_louisae_-_CM.jpg',
+  Diplodocus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/CM_Diplodocus.jpg/330px-CM_Diplodocus.jpg',
+  Allosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/WLA_hmns_Allosaurus_White_Background.jpg/330px-WLA_hmns_Allosaurus_White_Background.jpg',
+  Ankylosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Ankylosaur_head_-_cast_-_Custer_County_Montana_-_Museum_of_the_Rockies_-_2013-07-08.jpg/330px-Ankylosaur_head_-_cast_-_Custer_County_Montana_-_Museum_of_the_Rockies_-_2013-07-08.jpg',
+  Spinosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/FSAC-KK-11888.jpg/330px-FSAC-KK-11888.jpg',
+  Iguanodon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Iguanodon_de_Bernissart_IRSNB_01.JPG/330px-Iguanodon_de_Bernissart_IRSNB_01.JPG',
+  Parasaurolophus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/FMNH_Parasaurolophus_fossil.jpg/330px-FMNH_Parasaurolophus_fossil.jpg',
+  Pachycephalosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Pachycephalosaurus_wyomingensis_ROM.jpg/330px-Pachycephalosaurus_wyomingensis_ROM.jpg',
+  Carnotaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Carnotaurus%2C_Chlup%C3%A1%C4%8D_Museum%2C_Prague-2.jpg/330px-Carnotaurus%2C_Chlup%C3%A1%C4%8D_Museum%2C_Prague-2.jpg',
+  Giganotosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Giganotosaurus_at_Fernbank.jpg/330px-Giganotosaurus_at_Fernbank.jpg',
+  Carcharodontosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Ultimate_Dinosaurs_Carcharodontosaurus.jpg/330px-Ultimate_Dinosaurs_Carcharodontosaurus.jpg',
+  Utahraptor: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/BYU_Utahraptor_skeletal_mount.jpg/330px-BYU_Utahraptor_skeletal_mount.jpg',
+  Compsognathus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Compy.jpg/330px-Compy.jpg',
+  Corythosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Carnegie_Corythosaurus.jpg/330px-Carnegie_Corythosaurus.jpg',
+  Saurolophus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Saurolophus_mount.jpg/330px-Saurolophus_mount.jpg',
+  Protoceratops: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Andrewsi.jpg/330px-Andrewsi.jpg',
+  Torosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Tiny_the_Torosaurus.jpg/330px-Tiny_the_Torosaurus.jpg',
+  Psittacosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/The_Childrens_Museum_of_Indianapolis_-_Psittacosaurus_skeleton_cast.jpg/330px-The_Childrens_Museum_of_Indianapolis_-_Psittacosaurus_skeleton_cast.jpg',
+  Gallimimus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Gallimimus_bullatus.001_-_Natural_History_Museum_of_London.JPG/330px-Gallimimus_bullatus.001_-_Natural_History_Museum_of_London.JPG',
+  Therizinosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Therizinosaurus_arms.jpg/330px-Therizinosaurus_arms.jpg',
+  Camarasaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Camarasaurus_lentus_Carnegie.jpg/330px-Camarasaurus_lentus_Carnegie.jpg',
+  Argentinosaurus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Argentinosaurus_skeleton%2C_PLoS_ONE.png/330px-Argentinosaurus_skeleton%2C_PLoS_ONE.png',
+  Euoplocephalus: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Euoplocephalus_TMP_1991.127.1.tif/lossy-page1-330px-Euoplocephalus_TMP_1991.127.1.tif.jpg',
+};
+
 const scientists = [
   ['Isaac Newton', 'laws of motion and universal gravitation', 'Newton'],
   ['Marie Curie', 'research on radioactivity', 'Curie'],
@@ -2348,6 +2463,22 @@ function imageItem(id: string, prompt: string, answer: string, aliases: string[]
   return { id, prompt, answer, aliases, imageUrl };
 }
 
+function dinosaurListItems() {
+  return dinosaurTypes.map(([name, detail, aliases]) => ({
+    id: `dinosaur-${slug(name)}`,
+    prompt: detail,
+    answer: name,
+    aliases,
+    detail,
+  }));
+}
+
+function dinosaurImageItems() {
+  return dinosaurTypes
+    .filter(([name]) => dinosaurImageUrls[name])
+    .map(([name, detail, aliases]) => imageItem(`dinosaur-image-${slug(name)}`, detail, name, aliases ?? [], dinosaurImageUrls[name]));
+}
+
 function slug(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
@@ -3197,6 +3328,32 @@ const scienceGames: GameDefinition[] = [
     'Bone',
     anatomyItems(majorBones, 'skeleton', 'Highlighted bone'),
   ),
+  listGame(
+    'dinosaur-types-list',
+    'Dinosaur Types List',
+    'science',
+    'Paleontology',
+    'Dinosaurs',
+    'none',
+    'Clue',
+    'Dinosaur',
+    dinosaurListItems(),
+  ),
+  {
+    ...promptGame(
+      'dinosaur-images',
+      'Dinosaur Image Sprint',
+      'science',
+      'Paleontology',
+      'Dinosaurs',
+      'image',
+      'Image',
+      'Dinosaur',
+      dinosaurImageItems(),
+    ),
+    description: 'Identify one dinosaur from its picture at a time.',
+    clickReverse: true,
+  },
 ];
 
 const sportsGames: GameDefinition[] = [
