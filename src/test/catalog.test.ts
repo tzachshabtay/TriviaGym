@@ -347,6 +347,29 @@ describe('catalog', () => {
     expect(dinosaurImages?.items.every((item) => item.imageUrl?.startsWith('https://upload.wikimedia.org/'))).toBe(true);
   });
 
+  it('keeps country and capital pinpoint prompts limited to the highlighted location', () => {
+    const pinpointGames = games.filter((game) => game.id.startsWith('countries-') && game.id.endsWith('-prompt')
+      || game.id.startsWith('capitals-') && game.id.endsWith('-pinpoint')
+      || game.id === 'us-state-capitals-pinpoint');
+
+    expect(pinpointGames).toHaveLength(15);
+    for (const game of pinpointGames) {
+      expect(new Set(game.items.map((item) => item.prompt)), game.id).toEqual(
+        new Set([game.answerLabel === 'Country' ? 'Highlighted map point' : 'Highlighted capital']),
+      );
+    }
+    expect(games.find((game) => game.id === 'capitals-world-sprint')?.items.some((item) => item.prompt === 'France' && item.answer === 'Paris')).toBe(true);
+  });
+
+  it('does not accept the visible clue as the answer in anatomy, river, or movie quote drills', () => {
+    for (const game of games.filter(({ id }) => ['major-muscles-body-map', 'major-muscles-pinpoint', 'bones-skeleton-map', 'bones-pinpoint', 'river-run', 'movie-quotes'].includes(id))) {
+      for (const item of game.items) {
+        const clue = game.visual === 'anatomy' ? item.prompt.split(',')[0] : item.prompt;
+        expect(matchesItem(clue, item), `${game.id}: ${clue}`).toBe(false);
+      }
+    }
+  });
+
   it('keeps curated trivia decks large enough to practice', () => {
     const practiceSets = [
       'mountain-climb',

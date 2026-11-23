@@ -185,7 +185,7 @@ const riverItems: GameItem[] = [
   item('congo', 'Great river crossing central Africa', 'Congo', ['Congo River'], 'Africa', -4.3217, 15.3126),
   item('volga', 'Longest river in Europe', 'Volga', ['Volga River'], 'Europe', 55.7961, 49.1064),
   item('mekong', 'Southeast Asian river through Laos, Cambodia, and Vietnam', 'Mekong', ['Mekong River'], 'Asia', 15.870, 105.013),
-  item('yellow', 'Northern Chinese river also called Huang He', 'Yellow River', ['Huang He'], 'Asia', 34.85, 113.65),
+  item('yellow', 'Major river in northern China', 'Yellow River', ['Huang He'], 'Asia', 34.85, 113.65),
   item('indus', 'Major river of Pakistan and northwest India', 'Indus', ['Indus River'], 'Asia', 24.1, 67.5),
   item('euphrates', 'Mesopotamian river paired with the Tigris', 'Euphrates', ['Euphrates River'], 'Asia', 31.0, 47.4),
   item('tigris', 'Mesopotamian river flowing through Baghdad', 'Tigris', ['Tigris River'], 'Asia', 33.3152, 44.3661),
@@ -199,7 +199,7 @@ const riverItems: GameItem[] = [
   item('rio-grande', 'River along much of the US-Mexico border', 'Rio Grande', ['Río Grande'], 'North America', 29.32, -100.93),
   item('st-lawrence', 'River draining the Great Lakes to the Atlantic', 'Saint Lawrence', ['St Lawrence', 'St. Lawrence River'], 'North America', 45.5019, -73.5674),
   item('mackenzie', 'Major river system of northwestern Canada', 'Mackenzie', ['Mackenzie River'], 'North America', 67.45, -133.75),
-  item('yukon', 'Great river of Alaska and Yukon', 'Yukon', ['Yukon River'], 'North America', 64.84, -147.72),
+  item('yukon', 'Great river of Alaska and northwestern Canada', 'Yukon', ['Yukon River'], 'North America', 64.84, -147.72),
   item('niger', 'West African river bending through Mali and Nigeria', 'Niger', ['Niger River'], 'Africa', 12.65, -8.0),
   item('zambezi', 'River of Victoria Falls', 'Zambezi', ['Zambezi River'], 'Africa', -17.9243, 25.8572),
   item('orange', 'River of southern Africa', 'Orange', ['Orange River'], 'Africa', -28.6, 17.4),
@@ -482,7 +482,7 @@ const majorMuscles: AnatomyRow[] = [
   { name: 'Biceps femoris', region: 'outer thigh, back', x: 612, y: 486 },
   { name: 'Semitendinosus', region: 'inner thigh, back', x: 666, y: 496 },
   { name: 'Semimembranosus', region: 'inner thigh, back', x: 688, y: 476 },
-  { name: 'Gastrocnemius', region: 'calf, back', x: 624, y: 560, aliases: ['Calf muscle', 'Calves'] },
+  { name: 'Gastrocnemius', region: 'lower leg, back', x: 624, y: 560, aliases: ['Calf muscle', 'Calves'] },
   { name: 'Soleus', region: 'lower calf, back', x: 676, y: 570 },
   { name: 'Tibialis anterior', region: 'shin, front', x: 226, y: 570, aliases: ['Shin muscle'] },
   { name: 'Fibularis longus', region: 'outer lower leg, front', x: 285, y: 558, aliases: ['Peroneus longus'] },
@@ -493,19 +493,19 @@ const majorBones: AnatomyRow[] = [
   { name: 'Frontal bone', region: 'forehead, front', x: 250, y: 55 },
   { name: 'Temporal bone', region: 'temple, front', x: 220, y: 82 },
   { name: 'Zygomatic bone', region: 'cheek, front', x: 225, y: 100, aliases: ['Cheekbone'] },
-  { name: 'Maxilla', region: 'upper jaw, front', x: 250, y: 108, aliases: ['Upper jaw'] },
-  { name: 'Mandible', region: 'lower jaw, front', x: 250, y: 126, aliases: ['Jawbone', 'Lower jaw'] },
+  { name: 'Maxilla', region: 'midface, front', x: 250, y: 108, aliases: ['Upper jaw'] },
+  { name: 'Mandible', region: 'lower face, front', x: 250, y: 126, aliases: ['Jawbone', 'Lower jaw'] },
   { name: 'Cervical vertebrae', region: 'neck, front', x: 250, y: 154, aliases: ['Neck vertebrae'] },
-  { name: 'Clavicle', region: 'collarbone, front', x: 206, y: 178, aliases: ['Collarbone'] },
-  { name: 'Scapula', region: 'shoulder blade, front', x: 302, y: 206, aliases: ['Shoulder blade'] },
+  { name: 'Clavicle', region: 'upper chest, front', x: 206, y: 178, aliases: ['Collarbone'] },
+  { name: 'Scapula', region: 'shoulder, front', x: 302, y: 206, aliases: ['Shoulder blade'] },
   { name: 'Sternum', region: 'chest, front', x: 250, y: 224, aliases: ['Breastbone'] },
   { name: 'Ribs', region: 'chest, front', x: 250, y: 252, aliases: ['Rib cage'] },
   { name: 'Thoracic vertebrae', region: 'mid spine, front', x: 250, y: 252 },
   { name: 'Lumbar vertebrae', region: 'lower spine, front', x: 250, y: 330 },
-  { name: 'Vertebral column', region: 'spine, front', x: 250, y: 286, aliases: ['Spine', 'Backbone'] },
+  { name: 'Vertebral column', region: 'torso, front', x: 250, y: 286, aliases: ['Spine', 'Backbone'] },
   { name: 'Sacrum', region: 'pelvis, front', x: 250, y: 388 },
-  { name: 'Coccyx', region: 'tailbone, front', x: 250, y: 414, aliases: ['Tailbone'] },
-  { name: 'Pelvis', region: 'pelvis, front', x: 250, y: 388 },
+  { name: 'Coccyx', region: 'lower trunk, front', x: 250, y: 414, aliases: ['Tailbone'] },
+  { name: 'Pelvis', region: 'hips, front', x: 250, y: 388 },
   { name: 'Ilium', region: 'hip, front', x: 218, y: 374 },
   { name: 'Ischium', region: 'lower pelvis, front', x: 222, y: 412 },
   { name: 'Pubis', region: 'pubic pelvis, front', x: 250, y: 410 },
@@ -514,7 +514,7 @@ const majorBones: AnatomyRow[] = [
   { name: 'Ulna', region: 'forearm, front', x: 154, y: 364, aliases: ['Pinky-side forearm bone'] },
   { name: 'Carpals', region: 'wrist, front', x: 120, y: 428, aliases: ['Wrist bones'] },
   { name: 'Metacarpals', region: 'hand, front', x: 108, y: 458, aliases: ['Hand bones'] },
-  { name: 'Hand phalanges', region: 'fingers, front', x: 96, y: 490, aliases: ['Finger bones', 'Fingers'] },
+  { name: 'Hand phalanges', region: 'hand, front', x: 96, y: 490, aliases: ['Finger bones', 'Fingers'] },
   { name: 'Femur', region: 'thigh, front', x: 224, y: 490, aliases: ['Thigh bone'] },
   { name: 'Patella', region: 'knee, front', x: 224, y: 552, aliases: ['Kneecap'] },
   { name: 'Tibia', region: 'shin, front', x: 224, y: 620, aliases: ['Shinbone', 'Shin bone'] },
@@ -523,7 +523,7 @@ const majorBones: AnatomyRow[] = [
   { name: 'Talus', region: 'ankle, front', x: 238, y: 690 },
   { name: 'Calcaneus', region: 'heel, front', x: 220, y: 718, aliases: ['Heel bone'] },
   { name: 'Metatarsals', region: 'foot, front', x: 246, y: 730, aliases: ['Foot bones'] },
-  { name: 'Foot phalanges', region: 'toes, front', x: 286, y: 740, aliases: ['Toe bones', 'Toes'] },
+  { name: 'Foot phalanges', region: 'forefoot, front', x: 286, y: 740, aliases: ['Toe bones', 'Toes'] },
   { name: 'Occipital bone', region: 'back of head, back', x: 650, y: 82 },
   { name: 'Parietal bone', region: 'top of head, back', x: 650, y: 54 },
   { name: 'Nasal bone', region: 'nose, skull detail', x: 650, y: 99 },
@@ -531,7 +531,7 @@ const majorBones: AnatomyRow[] = [
   { name: 'Hyoid bone', region: 'throat, skull detail', x: 650, y: 146 },
   { name: 'Xiphoid process', region: 'lower sternum, detail', x: 650, y: 272 },
   { name: 'Acromion', region: 'shoulder, detail', x: 604, y: 182 },
-  { name: 'Olecranon', region: 'elbow, detail', x: 574, y: 330, aliases: ['Elbow'] },
+  { name: 'Olecranon', region: 'arm joint, detail', x: 574, y: 330, aliases: ['Elbow'] },
   { name: 'Scaphoid', region: 'wrist, detail', x: 540, y: 426 },
   { name: 'Lunate', region: 'wrist, detail', x: 558, y: 428 },
   { name: 'Capitate', region: 'wrist, detail', x: 552, y: 448 },
@@ -2323,10 +2323,10 @@ const expandedArtistHitSongs = sortByDisplayName(
   (name) => !groupArtistNames.has(name),
 );
 
-const movieQuotes = [
+const movieQuotes: Array<[string, string, string?]> = [
   ['May the Force be with you.', 'Star Wars', 'A New Hope'],
-  ['Here is looking at you, kid.', 'Casablanca', 'Here\'s looking at you kid'],
-  ['I am the king of the world!', 'Titanic', 'King of the world'],
+  ['Here is looking at you, kid.', 'Casablanca'],
+  ['I am the king of the world!', 'Titanic'],
   ['You cannot handle the truth!', 'A Few Good Men', 'Few Good Men'],
   ['There is no place like home.', 'The Wizard of Oz', 'Wizard of Oz'],
   ['Why so serious?', 'The Dark Knight', 'Dark Knight'],
@@ -2455,8 +2455,14 @@ const art = [
   ['The Two Fridas', 'Frida Kahlo'],
 ];
 
-function item(id: string, prompt: string, answer: string, aliases: string[] = [], detail?: string, lat?: number, lon?: number): GameItem {
-  return { id, prompt, answer, aliases, detail, map: lat !== undefined && lon !== undefined ? { lat, lon, label: answer } : undefined };
+function item(id: string, prompt: string, answer: string, aliases: string[] = [], region?: string, lat?: number, lon?: number): GameItem {
+  return {
+    id,
+    prompt,
+    answer,
+    aliases,
+    map: lat !== undefined && lon !== undefined ? { lat, lon, label: answer, regions: region ? [region] : undefined } : undefined,
+  };
 }
 
 function imageItem(id: string, prompt: string, answer: string, aliases: string[], imageUrl: string): GameItem {
@@ -2464,19 +2470,18 @@ function imageItem(id: string, prompt: string, answer: string, aliases: string[]
 }
 
 function dinosaurListItems() {
-  return dinosaurTypes.map(([name, detail, aliases]) => ({
+  return dinosaurTypes.map(([name, , aliases], index) => ({
     id: `dinosaur-${slug(name)}`,
-    prompt: detail,
+    prompt: `#${index + 1}`,
     answer: name,
     aliases,
-    detail,
   }));
 }
 
 function dinosaurImageItems() {
   return dinosaurTypes
     .filter(([name]) => dinosaurImageUrls[name])
-    .map(([name, detail, aliases]) => imageItem(`dinosaur-image-${slug(name)}`, detail, name, aliases ?? [], dinosaurImageUrls[name]));
+    .map(([name, , aliases]) => imageItem(`dinosaur-image-${slug(name)}`, 'Identify this dinosaur', name, aliases ?? [], dinosaurImageUrls[name]));
 }
 
 function slug(value: string) {
@@ -2497,13 +2502,11 @@ function capitalItems(region: Region, direction: 'capital' | 'country') {
     .map((country) => {
       const answer = direction === 'capital' ? country.capitals.join(', ') : country.name;
       const prompt = direction === 'capital' ? country.name : country.capitals.join(', ');
-      const detail = direction === 'capital' ? country.continents.join(' / ') : country.name;
       return {
         id: `${slug(region)}-${slug(country.cca3)}-${direction}`,
         prompt,
         answer,
         aliases: direction === 'capital' ? capitalAliasesFor(country.cca3, country.capitals) : [...country.countryAliases],
-        detail,
         map: {
           lat: direction === 'capital' ? country.capitalLatLng?.lat : country.countryLatLng?.lat,
           lon: direction === 'capital' ? country.capitalLatLng?.lon : country.countryLatLng?.lon,
@@ -2530,7 +2533,6 @@ function countryItems(region: Region) {
       prompt: country.continents.join(' / '),
       answer: country.name,
       aliases: [...country.countryAliases],
-      detail: country.capitals.join(', '),
       map: {
         lat: country.countryLatLng?.lat,
         lon: country.countryLatLng?.lon,
@@ -2556,7 +2558,6 @@ function flagItems(region: Region) {
       prompt: 'Identify this flag',
       answer: country.name,
       aliases: [...country.countryAliases],
-      detail: country.continents.join(' / '),
       imageUrl: `https://flagcdn.com/w640/${country.cca2.toLowerCase()}.png`,
     }));
 }
@@ -2582,7 +2583,6 @@ function usStateCapitalItems(direction: 'capital' | 'state') {
     prompt: direction === 'capital' ? state : capital,
     answer: direction === 'capital' ? capital : state,
     aliases: direction === 'state' ? [abbr] : capital === 'Saint Paul' ? ['St Paul', 'St. Paul'] : undefined,
-    detail: direction === 'capital' ? abbr : capital,
     map: {
       lat: capitalLat,
       lon: capitalLon,
@@ -2635,7 +2635,6 @@ function periodicTableItems() {
       prompt: symbol,
       answer: element,
       aliases: [symbol],
-      detail: symbol,
       science: {
         symbol,
         atomicNumber: index + 1,
@@ -2919,7 +2918,7 @@ function answerListVariant(prefix: string, name: string, pieces: TimedPiece[], o
   };
 }
 
-function listVariantFromRows(prefix: string, id: string, name: string, rows: Array<{ prompt: string; answer: string; detail?: string; aliases?: string[] }>) {
+function listVariantFromRows(prefix: string, id: string, name: string, rows: Array<{ prompt: string; answer: string; aliases?: string[] }>) {
   return {
     id,
     name,
@@ -2927,7 +2926,6 @@ function listVariantFromRows(prefix: string, id: string, name: string, rows: Arr
       id: `${prefix}-${id}-${index}`,
       prompt: row.prompt,
       answer: row.answer,
-      detail: row.detail,
       aliases: row.aliases,
     })),
   };
@@ -3039,7 +3037,17 @@ const regionGames = (['World', 'Africa', 'Asia', 'Europe', 'North America', 'Sou
       },
     ),
     listGame(`capitals-${slug(region)}-atlas`, `${region} Capital Map`, 'geography', subcategory, 'Capital Cities', 'map', 'Country', 'Capital', capitals),
-    promptGame(`capitals-${slug(region)}-pinpoint`, `${region} Pinpoint Capitals`, 'geography', subcategory, 'Capital Cities', 'map', 'Country', 'Capital', capitals),
+    promptGame(
+      `capitals-${slug(region)}-pinpoint`,
+      `${region} Pinpoint Capitals`,
+      'geography',
+      subcategory,
+      'Capital Cities',
+      'map',
+      'Map point',
+      'Capital',
+      capitals.map((capital) => ({ ...capital, prompt: 'Highlighted capital' })),
+    ),
     promptGame(`flags-${slug(region)}-sprint`, `${region} Flag Sprint`, 'geography', subcategory, 'Flags', 'image', 'Flag', 'Country', flags),
   ];
 });
@@ -3113,9 +3121,9 @@ const geographyGames: GameDefinition[] = [
     'North America',
     'US State Capitals',
     'map',
-    'State',
+    'Map point',
     'Capital',
-    usStateCapitalItems('capital'),
+    usStateCapitalItems('capital').map((capital) => ({ ...capital, prompt: 'Highlighted capital' })),
   ),
   promptGame(
     'us-state-capitals',
@@ -3182,7 +3190,7 @@ const historyGames: GameDefinition[] = [
       ['Umayyad Caliphate', 'Damascus'], ['Fatimid Caliphate', 'Cairo'], ['Mali Empire', 'Niani'],
       ['Songhai Empire', 'Gao'], ['Aksumite Empire', 'Aksum'], ['Khmer Empire', 'Angkor'],
       ['Srivijaya Empire', 'Palembang'], ['Majapahit Empire', 'Trowulan'], ['Mongol Empire', 'Karakorum'],
-      ['Hittite Empire', 'Hattusa'], ['Phoenician city-state of Carthage', 'Carthage'], ['Toltec Empire', 'Tula'],
+      ['Hittite Empire', 'Hattusa'], ['Phoenician rival of Rome', 'Carthage'], ['Toltec Empire', 'Tula'],
     ],
   ),
   gamePairFromTuples(
@@ -3335,7 +3343,7 @@ const scienceGames: GameDefinition[] = [
     'Paleontology',
     'Dinosaurs',
     'none',
-    'Clue',
+    'Slot',
     'Dinosaur',
     dinosaurListItems(),
   ),
@@ -3449,7 +3457,7 @@ const cultureEntertainmentGames: GameDefinition[] = [
     'none',
     'Quote',
     'Movie',
-    movieQuotes.map(([prompt, answer, alias], index) => ({ id: `quote-${index}`, prompt, answer, aliases: [alias] })),
+    movieQuotes.map(([prompt, answer, alias], index) => ({ id: `quote-${index}`, prompt, answer, aliases: alias ? [alias] : undefined })),
   ),
   promptGame(
     'actor-images',
@@ -3475,14 +3483,14 @@ const cultureEntertainmentGames: GameDefinition[] = [
     'Album',
     [
       ['Thriller', 'Michael Jackson'], ['Rumours', 'Fleetwood Mac'], ['Lemonade', 'Beyonce'], ['Purple Rain', 'Prince'],
-      ['Abbey Road', 'The Beatles'], ['Blue', 'Joni Mitchell'], ['The Miseducation of Lauryn Hill', 'Lauryn Hill'],
+      ['Abbey Road', 'The Beatles'], ['Blue', 'Joni Mitchell'], ['MTV Unplugged No. 2.0', 'Lauryn Hill'],
       ['Nevermind', 'Nirvana'], ['OK Computer', 'Radiohead'], ['Kind of Blue', 'Miles Davis'], ['Songs in the Key of Life', 'Stevie Wonder'],
       ['Back to Black', 'Amy Winehouse'], ['To Pimp a Butterfly', 'Kendrick Lamar'], ['Born to Run', 'Bruce Springsteen'],
       ['The Dark Side of the Moon', 'Pink Floyd'], ['What\'s Going On', 'Marvin Gaye'], ['London Calling', 'The Clash'],
       ['A Love Supreme', 'John Coltrane'], ['Jagged Little Pill', 'Alanis Morissette'], ['21', 'Adele'],
       ['The College Dropout', 'Kanye West'], ['Are You Experienced', 'The Jimi Hendrix Experience'],
       ['Pet Sounds', 'The Beach Boys'], ['Illmatic', 'Nas'], ['Horses', 'Patti Smith'], ['The Joshua Tree', 'U2'],
-      ['The Velvet Underground & Nico', 'The Velvet Underground'], ['Graceland', 'Paul Simon'], ['1989', 'Taylor Swift'],
+      ['White Light/White Heat', 'The Velvet Underground'], ['Graceland', 'Paul Simon'], ['1989', 'Taylor Swift'],
       ['Random Access Memories', 'Daft Punk'],
     ],
   ),

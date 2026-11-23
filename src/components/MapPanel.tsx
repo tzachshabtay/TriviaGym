@@ -93,7 +93,7 @@ function regionForItem(item: GameItem) {
   if (mapRegion) {
     return mapRegion as Exclude<Region, 'World'>;
   }
-  const region = REGIONS.find((candidate) => candidate !== 'World' && (item.prompt === candidate || item.detail === candidate));
+  const region = REGIONS.find((candidate) => candidate !== 'World' && item.prompt === candidate);
   return region;
 }
 
@@ -595,7 +595,7 @@ export const MapPanel = memo(function MapPanel({
     }
     const activeItem = activeId ? items.find((item) => item.id === activeId) : undefined;
     const recentItem = priorityId ? items.find((item) => item.id === priorityId) : undefined;
-    const activeKey = activeItem ? itemFeatureKey(activeItem) : undefined;
+    const activeKey = activeItem && activeItem.map?.point !== true ? itemFeatureKey(activeItem) : undefined;
     const recentKey = recentItem ? itemFeatureKey(recentItem) : undefined;
     const focusedFeatures = itemKeys.size
       ? countryFeatures.filter((country) => {
@@ -834,7 +834,6 @@ export const MapPanel = memo(function MapPanel({
                   className={className}
                   d={pathData}
                   data-item-id={clickableItem?.id}
-                  data-answer={clickableItem?.answer}
                   role={clickable ? 'button' : undefined}
                   tabIndex={clickable ? 0 : undefined}
                   onKeyDown={
@@ -876,7 +875,6 @@ export const MapPanel = memo(function MapPanel({
                   cy={anchor.y}
                   r={13}
                   data-item-id={anchor.item.id}
-                  data-answer={anchor.item.answer}
                 />
               );
             })}
@@ -890,7 +888,6 @@ export const MapPanel = memo(function MapPanel({
                   key={point!.item.id}
                   className={clickable ? 'map-point-target clickable' : 'map-point-target'}
                   data-item-id={point!.item.id}
-                  data-answer={point!.item.answer}
                   role={clickable ? 'button' : undefined}
                   tabIndex={clickable ? 0 : undefined}
                   onKeyDown={

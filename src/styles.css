@@ -814,11 +814,6 @@ input:disabled {
   line-height: 1.04;
 }
 
-.prompt-detail {
-  color: #52645d;
-  font-weight: 800;
-}
-
 .prompt-image {
   width: min(100%, 360px);
   height: 300px;

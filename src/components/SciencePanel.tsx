@@ -7,7 +7,6 @@ type SciencePanelProps = {
   solvedIds: Set<string>;
   activeId?: string;
   reveal?: boolean;
-  showReferenceLabels?: boolean;
   onSelectItem?: (item: GameItem) => void;
 };
 
@@ -28,17 +27,17 @@ function publicAssetPath(path: string) {
   return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
 }
 
-export function SciencePanel({ visual, items, solvedIds, activeId, reveal = false, showReferenceLabels = false, onSelectItem }: SciencePanelProps) {
+export function SciencePanel({ visual, items, solvedIds, activeId, reveal = false, onSelectItem }: SciencePanelProps) {
   if (visual === 'solar') {
     return <SolarSystemPanel items={items} solvedIds={solvedIds} activeId={activeId} reveal={reveal} onSelectItem={onSelectItem} />;
   }
   if (visual === 'anatomy') {
     return <AnatomyPanel items={items} solvedIds={solvedIds} activeId={activeId} reveal={reveal} onSelectItem={onSelectItem} />;
   }
-  return <PeriodicTablePanel items={items} solvedIds={solvedIds} reveal={reveal} showReferenceLabels={showReferenceLabels} onSelectItem={onSelectItem} />;
+  return <PeriodicTablePanel items={items} solvedIds={solvedIds} reveal={reveal} onSelectItem={onSelectItem} />;
 }
 
-function SolarSystemPanel({ items, solvedIds, activeId, reveal, onSelectItem }: Omit<SciencePanelProps, 'visual' | 'showReferenceLabels'>) {
+function SolarSystemPanel({ items, solvedIds, activeId, reveal, onSelectItem }: Omit<SciencePanelProps, 'visual'>) {
   return (
     <section className="science-panel solar-panel" aria-label="Solar system">
       <svg viewBox="0 0 1000 270" role="img">
@@ -67,7 +66,6 @@ function SolarSystemPanel({ items, solvedIds, activeId, reveal, onSelectItem }: 
               key={item.id}
               className={['solar-planet', solved ? 'solved' : '', active ? 'active' : '', missed ? 'missed' : '', clickable ? 'clickable' : ''].filter(Boolean).join(' ')}
               data-item-id={item.id}
-              data-answer={item.answer}
               role={clickable ? 'button' : undefined}
               tabIndex={clickable ? 0 : undefined}
               onClick={clickable ? () => onSelectItem?.(item) : undefined}
@@ -285,9 +283,8 @@ function PeriodicTablePanel({
   items,
   solvedIds,
   reveal,
-  showReferenceLabels,
   onSelectItem,
-}: Pick<SciencePanelProps, 'items' | 'solvedIds' | 'reveal' | 'showReferenceLabels' | 'onSelectItem'>) {
+}: Pick<SciencePanelProps, 'items' | 'solvedIds' | 'reveal' | 'onSelectItem'>) {
   return (
     <section className="science-panel periodic-panel" aria-label="Periodic table">
       <div className="periodic-grid">
@@ -295,14 +292,13 @@ function PeriodicTablePanel({
           const solved = solvedIds.has(item.id);
           const missed = reveal && !solved;
           const clickable = Boolean(onSelectItem && !solved && !reveal);
-          const showCellText = solved || reveal || showReferenceLabels;
+          const showCellText = solved || reveal;
           const symbol = item.science?.symbol ?? item.prompt;
           return (
             <div
               key={item.id}
               className={['periodic-cell', item.science?.category, solved ? 'solved' : '', missed ? 'missed' : '', clickable ? 'clickable' : ''].filter(Boolean).join(' ')}
               data-item-id={item.id}
-              data-answer={item.answer}
               style={{
                 gridColumn: item.science?.group,
                 gridRow: item.science?.period,
@@ -340,7 +336,7 @@ function PeriodicTablePanel({
   );
 }
 
-function AnatomyPanel({ items, solvedIds, activeId, reveal, onSelectItem }: Omit<SciencePanelProps, 'visual' | 'showReferenceLabels'>) {
+function AnatomyPanel({ items, solvedIds, activeId, reveal, onSelectItem }: Omit<SciencePanelProps, 'visual'>) {
   const diagram = items.some((item) => item.science?.diagram === 'skeleton') ? 'skeleton' : 'muscles';
   const title = diagram === 'skeleton' ? 'Skeleton' : 'Human muscle map';
   return (
@@ -376,7 +372,6 @@ function AnatomyPanel({ items, solvedIds, activeId, reveal, onSelectItem }: Omit
                 key={item.id}
                 className={['anatomy-point', solved ? 'solved' : '', active ? 'active' : '', missed ? 'missed' : '', clickable ? 'clickable' : ''].filter(Boolean).join(' ')}
                 data-item-id={item.id}
-                data-answer={item.answer}
                 role={clickable ? 'button' : undefined}
                 tabIndex={clickable ? 0 : undefined}
                 onClick={clickable ? () => onSelectItem?.(item) : undefined}

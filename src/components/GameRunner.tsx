@@ -97,7 +97,6 @@ function visualReverseGame(game: GameDefinition): GameDefinition {
     items: game.items.map((item) => ({
       ...item,
       prompt: item.answer,
-      detail: undefined,
       map:
         item.map?.point && (item.map.numericCode || item.map.featureName)
           ? {
@@ -141,7 +140,7 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
     return textReverseGame(game);
   }, [canReverseByClick, game, isReversed]);
   const playItems = useMemo(() => itemsForGame(playGame, variantState.activeId), [playGame, variantState.activeId]);
-  const [sessionItems, setSessionItems] = useState<GameItem[]>(() => prepareItems(game, itemsForGame(game, variantState.activeId)));
+  const [sessionItems, setSessionItems] = useState<GameItem[]>(() => prepareItems(playGame, playItems));
   const [solvedIds, setSolvedIds] = useState<Set<string>>(() => new Set());
   const [input, setInput] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -429,6 +428,8 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
   const reveal = endState === 'gave-up' || endState === 'time';
   const isClickReverse = isReversed && canReverseByClick;
   const showAnswerBoard = !['map', 'periodic'].includes(playGame.visual);
+  const isImageReverse = isClickReverse && playGame.visual === 'image';
+  const onBoardSelect = isImageReverse ? selectVisualItem : !isClickReverse && playGame.mode === 'prompt' ? selectBoardItem : undefined;
   const controlDisabled = isOver || runState !== 'running';
   const inputDisabled = controlDisabled;
   const inputValue = isClickReverse ? activeItem?.prompt ?? '' : input;
@@ -521,7 +522,7 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
           </div>
 
           {playGame.mode === 'prompt' && !isClickReverse ? (
-            <div className="prompt-card" data-active-answer={activeItem?.answer} data-active-id={activeItem?.id}>
+            <div className="prompt-card">
               {playGame.visual === 'image' && activeItem?.imageUrl ? (
                 <img className={playGame.collection === 'Flags' ? 'prompt-image flag-image' : 'prompt-image'} src={activeItem.imageUrl} alt="" />
               ) : playGame.visual === 'solar' && activeItem && !isClickReverse ? (
@@ -530,8 +531,7 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
                 </span>
               ) : null}
               <span className="eyebrow">{playGame.promptLabel}</span>
-              {playGame.visual !== 'solar' || isClickReverse ? <div className="prompt-text">{activeItem?.prompt}</div> : null}
-              {activeItem?.detail ? <div className="prompt-detail">{activeItem.detail}</div> : null}
+              {playGame.visual !== 'solar' && playGame.visual !== 'image' ? <div className="prompt-text">{activeItem?.prompt}</div> : null}
             </div>
           ) : null}
 
@@ -629,7 +629,6 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
               solvedIds={solvedIds}
               activeId={isClickReverse ? undefined : activeItem?.id}
               reveal={reveal}
-              showReferenceLabels={isClickReverse}
               onSelectItem={isClickReverse ? selectVisualItem : undefined}
             />
           ) : null}
@@ -639,11 +638,12 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
               game={playGame}
               sessionItems={sessionItems}
               solvedIds={solvedIds}
-              activeItem={activeItem}
+              activeItem={isClickReverse ? undefined : activeItem}
               reveal={reveal}
+              isClickReverse={isClickReverse}
               solvedCount={solvedCount}
               total={total}
-              onSelectItem={isClickReverse && playGame.visual === 'image' ? selectVisualItem : playGame.mode === 'prompt' && !isOver ? selectBoardItem : undefined}
+              onSelectItem={!isOver ? onBoardSelect : undefined}
             />
           ) : null}
         </div>
@@ -658,6 +658,7 @@ function AnswerBoard({
   solvedIds,
   activeItem,
   reveal,
+  isClickReverse,
   solvedCount,
   total,
   onSelectItem,
@@ -667,11 +668,15 @@ function AnswerBoard({
   solvedIds: Set<string>;
   activeItem?: GameItem;
   reveal: boolean;
+  isClickReverse: boolean;
   solvedCount: number;
   total: number;
   onSelectItem?: (item: GameItem) => void;
 }) {
   const boardItems = useMemo(() => {
+    if (isClickReverse && game.visual === 'image') {
+      return shuffleItems(sessionItems);
+    }
     if (game.visual !== 'anatomy') {
       return sessionItems;
     }
@@ -682,7 +687,7 @@ function AnswerBoard({
       const secondX = second.science?.x ?? 0;
       return firstY - secondY || firstX - secondX || first.answer.localeCompare(second.answer);
     });
-  }, [game.visual, sessionItems]);
+  }, [game.visual, isClickReverse, sessionItems]);
 
   return (
     <section className="answer-board">
@@ -691,7 +696,7 @@ function AnswerBoard({
         <strong>{progressText(solvedCount, total)}</strong>
       </div>
       <div className="answer-list">
-        {boardItems.map((item) => {
+        {boardItems.map((item, index) => {
           const solved = solvedIds.has(item.id);
           const missed = reveal && !solved;
           const active = item.id === activeItem?.id;
@@ -706,7 +711,7 @@ function AnswerBoard({
               type="button"
               onClick={selectable ? () => onSelectItem?.(item) : undefined}
               disabled={!selectable}
-              aria-label={selectable ? `Jump to ${item.answer}` : undefined}
+              aria-label={selectable ? `${isClickReverse ? 'Select image' : 'Jump to question'} ${index + 1}` : undefined}
               title={solved || reveal ? item.answer : undefined}
             >
               {game.visual === 'solar' ? (
@@ -718,7 +723,7 @@ function AnswerBoard({
                   <img src={item.imageUrl} alt="" />
                 </span>
               ) : (
-                <span className="prompt-mini">{item.prompt}</span>
+                <span className="prompt-mini">{isClickReverse && !solved && !reveal ? `#${index + 1}` : item.prompt}</span>
               )}
               <strong title={solved || reveal ? item.answer : undefined}>{solved || reveal ? item.answer : ''}</strong>
               {solved ? <Check size={14} /> : null}

@@ -13,7 +13,6 @@ export type GameItem = {
   prompt: string;
   answer: string;
   aliases?: string[];
-  detail?: string;
   imageUrl?: string;
   science?: {
     x?: number;
