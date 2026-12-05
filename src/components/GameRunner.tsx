@@ -146,6 +146,11 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
   const [currentIndex, setCurrentIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(() => secondsFor(playGame, playItems.length));
   const [endState, setEndState] = useState<EndState | null>(null);
+  useEffect(() => {
+    if (!endState) return;
+    const label = endState === 'won' ? 'Drill won' : endState === 'time' ? 'Timer expired' : 'Answers revealed';
+    window.dispatchEvent(new CustomEvent('arcade:feature',{detail:label}));
+  }, [endState]);
   const [runState, setRunState] = useState<RunState>('ready');
   const [lastSolvedId, setLastSolvedId] = useState<string | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -462,6 +467,8 @@ export function GameRunner({ game, initialReversed = false, initialVariantId, on
   }
 
   function toggleRunState() {
+    const label = runState === 'ready' ? 'Drill started' : runState === 'running' ? 'Drill paused' : 'Drill resumed';
+    window.dispatchEvent(new CustomEvent('arcade:feature',{detail:label}));
     const shouldScroll = runState !== 'running';
     if (runState === 'ready') {
       revealRandomVariantChoice();
